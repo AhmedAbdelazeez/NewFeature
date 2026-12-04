@@ -87,17 +87,52 @@ namespace NewFeature.Controllers
             return NoContent();
         }
 
+        // Both Fleet workbooks (buses, service vehicles). ?asOf=2026-12-01 measures ages at a
+        // register's own snapshot date; default today.
         [AllowAnonymous]
         [HttpGet("kpis")]
-        public async Task<ActionResult<FleetKpisDto>> GetFleetKpis()
+        public async Task<ActionResult<FleetKpisDto>> GetFleetKpis([FromQuery] System.DateTime? asOf = null)
         {
-            var kpis = await _fleetService.GetFleetKpisAsync();
+            var kpis = await _fleetService.GetFleetKpisAsync(asOf);
             return Ok(kpis);
         }
 
+        // The AX fixed-assets register layout both fleet files use, generated from the definition
+        // the importer validates against.
+        [AllowAnonymous]
+        [HttpGet("template")]
+        public IActionResult DownloadTemplate()
+        {
+            var bytes = NewFeature.Services.ExcelImport.ExcelTemplateWriter.Build(
+                "نموذج سجل الأسطول - الحافلات ومركبات الخدمات",
+                new[]
+                {
+                    new NewFeature.Services.ExcelImport.ExcelTemplateSheetSpec
+                    {
+                        Definition = NewFeature.Services.ExcelImport.DepartmentTemplates.FleetRegister,
+                        SheetName = "Data"
+                    }
+                },
+                new[]
+                {
+                    "• الحافلات: المركبات، المسلمة لسائق، في التخزين، نسبة الاستخدام، متوسط العمر والكيلومترات",
+                    "• سياحية ومدن وكوستر، بسائقين، أقدم من 5 سنوات، أكثر من 500 ألف كم، الموديلات الحديثة، الأنواع، السائقون",
+                    "• مركبات الخدمات: الورش المتنقلة، أقدم من 10 سنوات، بدون لوحة، بدون قراءة عداد، بطاقة التشغيل",
+                    "",
+                    "ملاحظات:",
+                    "- هذا هو سجل الأصول الثابتة من AX كما هو؛ يمكن رفع ملف حزمة المؤشرات مباشرة وسيُقرأ منه تبويب Data.",
+                    "- ملف الحافلات يُرفع من زر (رفع سجل الحافلات) وملف مركبات الخدمات من زر (رفع مركبات الخدمات).",
+                    "- الملف لقطة كاملة: تُحدَّث المركبة حسب رقم الأصل (Bus NO.)، ومن لا تظهر في الملف تُعتبر خارج السجل.",
+                    "- المركبة في التخزين = Responsibility مكتوب فيه Storage.",
+                    "- العمود الإلزامي الوحيد: Bus NO."
+                });
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Fleet_Register_Template.xlsx");
+        }
+
+        // ?category=Bus (default) or ?category=Service - which of the two AX registers this is.
         [Authorize(Roles = "VEHICLES,Admin")]
         [HttpPost("bulk-upload")]
-        public async Task<IActionResult> BulkUpload(Microsoft.AspNetCore.Http.IFormFile file)
+        public async Task<IActionResult> BulkUpload(Microsoft.AspNetCore.Http.IFormFile file, [FromQuery] string category = "Bus")
         {
             if (file == null || file.Length == 0) return BadRequest("No file uploaded.");
             if (!ExcelCompatibility.IsSupportedExcelFile(file.FileName, file.ContentType))
@@ -105,8 +140,9 @@ namespace NewFeature.Controllers
 
             using var rawStream = file.OpenReadStream();
             using var stream = ExcelCompatibility.EnsureXlsxStream(rawStream);
-            var result = await _fleetService.BulkUploadVehiclesAsync(stream);
+            var result = await _fleetService.BulkUploadVehiclesAsync(stream, category);
 
+            if (!result.Success) return UnprocessableEntity(result);
             return Ok(result);
         }
     }

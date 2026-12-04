@@ -77,7 +77,14 @@ namespace NewFeature.Services
             MaxKilometers = v.MaxKilometers,
             IsInStorage = v.IsInStorage,
             ResponsibilityCode = v.ResponsibilityCode,
-            ResponsibleEmployeeName = v.ResponsibleEmployeeName
+            ResponsibleEmployeeName = v.ResponsibleEmployeeName,
+            AssetNumber = v.AssetNumber,
+            FleetCategory = v.FleetCategory,
+            RemovedFromRegister = v.RemovedFromRegister,
+            NoLicensePlate = v.NoLicensePlate,
+            HasOperatingCard = v.HasOperatingCard,
+            SecondResponsibilityCode = v.SecondResponsibilityCode,
+            SecondDriverName = v.SecondDriverName
         };
 
         public async Task<IEnumerable<VehicleDto>> GetAllVehiclesAsync()
@@ -105,6 +112,8 @@ namespace NewFeature.Services
                 vehicles = vehicles.Where(v =>
                     Contains(v.LicensePlate, term) ||
                     Contains(v.BusNumber, term) ||
+                    Contains(v.AssetNumber, term) ||
+                    Contains(v.SecondDriverName, term) ||
                     Contains(v.Make, term) ||
                     Contains(v.Model, term) ||
                     Contains(v.ChassisNumber, term) ||
@@ -555,226 +564,282 @@ namespace NewFeature.Services
         #endregion
 
         #region Fleet KPIs
-        // 5 new indicators computed from the Vehicle table, populated via the Fleet Details bulk
-        // upload (plate/make/model/year/capacity). Displayed under "إدارة الأسطول".
-        public async Task<FleetKpisDto> GetFleetKpisAsync()
+        public const string CategoryBus = "Bus";
+        public const string CategoryService = "Service";
+
+        // Rawahel's two Fleet workbooks, computed the way their formulas do, over the vehicles of
+        // each register that are still in its latest upload. "Assigned" = Responsibility is not
+        // "Storage"; ages count model years newer than the AsOf year as zero; KM is the highest of
+        // the register's readings and only readings above zero are averaged.
+        public async Task<FleetKpisDto> GetFleetKpisAsync(System.DateTime? asOf = null)
         {
-            var vehicles = (await _vehicleRepository.GetAllAsync()).ToList();
-            var totalVehicles = vehicles.Count;
-
-            // Capacity is optional now (the Vehicle Management register this table is seeded from
-            // has no seat-count column, so ~700 seeded vehicles have no Capacity value at all).
-            // Treating an unknown capacity as 0 would make these two KPIs collapse toward zero the
-            // moment the real register is seeded, which reads as a bug rather than "no data yet".
-            // Instead both figures are computed only over vehicles that actually have a Capacity,
-            // same as a person skimming the spreadsheet would do by eye.
-            var vehiclesWithCapacity = vehicles.Where(v => v.Capacity.HasValue).ToList();
-            var totalCapacity = vehiclesWithCapacity.Sum(v => v.Capacity!.Value);
-
-            var currentYear = System.DateTime.UtcNow.Year;
-            double avgAge = totalVehicles > 0 ? vehicles.Average(v => (double)(currentYear - v.Year)) : 0;
-
-            int modernCount = vehicles.Count(v => (currentYear - v.Year) <= 5);
-            double modernizationRate = totalVehicles > 0 ? ((double)modernCount / totalVehicles) * 100.0 : 0;
-
-            int busTypeVariety = vehicles.Select(v => v.Model).Distinct(System.StringComparer.OrdinalIgnoreCase).Count();
-
-            double avgCapacityPerBus = vehiclesWithCapacity.Count > 0 ? (double)(totalCapacity / vehiclesWithCapacity.Count) : 0;
+            var at = (asOf ?? System.DateTime.UtcNow.AddHours(3)).Date;
+            var rows = await _context.Vehicles.AsNoTracking()
+                .Where(v => v.FleetCategory != null && !v.RemovedFromRegister)
+                .Select(v => new FleetRow
+                {
+                    Category = v.FleetCategory!,
+                    Type = v.BusTypeCode,
+                    Year = v.Year,
+                    Km = v.Mileage,
+                    InStorage = v.IsInStorage,
+                    Driver1 = v.ResponsibilityCode,
+                    Driver2 = v.SecondResponsibilityCode,
+                    NoPlate = v.NoLicensePlate,
+                    OperatingCard = v.HasOperatingCard
+                })
+                .ToListAsync();
 
             return new FleetKpisDto
             {
-                TotalSeatingCapacityActual = totalCapacity,
-                TotalSeatingCapacityTarget = totalCapacity,
-
-                AverageBusAgeActual = System.Math.Round(avgAge, 1),
-                AverageBusAgeTarget = 5.0,
-
-                FleetModernizationRateActual = System.Math.Round(modernizationRate, 1),
-                FleetModernizationRateTarget = 80.0,
-
-                BusTypeVarietyCountActual = busTypeVariety,
-                BusTypeVarietyCountTarget = busTypeVariety,
-
-                AverageCapacityPerBusActual = System.Math.Round(avgCapacityPerBus, 1),
-                AverageCapacityPerBusTarget = 49.0
+                AsOf = at,
+                Buses = ComputeFleetCategory(rows.Where(r => r.Category == CategoryBus).ToList(), at.Year, isBus: true),
+                ServiceVehicles = ComputeFleetCategory(rows.Where(r => r.Category == CategoryService).ToList(), at.Year, isBus: false)
             };
         }
-        #endregion
 
-        #region Vehicle Management Excel Template
-
-        // The approved Vehicle Management template. This is the single source of truth for what
-        // columns are accepted, which are required, and what header text/keywords (English +
-        // Arabic) identify each one. Column semantics follow the existing Make/Model split already
-        // used throughout this codebase: Make = manufacturer/brand, Model = bus type/model name.
-        private static readonly ExcelTemplateDefinition VehicleTemplate = new()
+        private sealed class FleetRow
         {
-            TemplateName = "Vehicle Management",
-            IdentityColumnKey = "LicensePlate",
-            Columns = new List<ExcelColumnDefinition>
-            {
-                new() { Key = "LicensePlate", DisplayName = "Vehicle Plate Number", Required = true,
-                    HeaderAliases = new[] { "vehicle plate number", "license plate", "plate number", "licnse", "plate", "اللوحة", "رقم اللوحة", "id no" } },
-                // Optional for the same reason as Capacity: the real register has no manufacturer
-                // column for a large share of vehicles (rented units, generic "Coaster" entries).
-                new() { Key = "Make", DisplayName = "Make", Required = false,
-                    HeaderAliases = new[] { "make", "manufacturer", "brand", "صانع" } },
-                new() { Key = "Model", DisplayName = "Model / Vehicle Type", Required = true,
-                    HeaderAliases = new[] { "bus type", "نوع الحافلة", "vehicle type", "model" } },
-                new() { Key = "Year", DisplayName = "Year", Required = true,
-                    HeaderAliases = new[] { "year", "سنة الصنع", "سنة" } },
-                // Optional: the official Vehicle Management register most real vehicles are imported
-                // from has no seat-count column at all (see DashboardApiController's TotalCapacity/
-                // AverageCapacity comment on the NewFeature side, and Vehicle.Capacity being decimal?).
-                new() { Key = "Capacity", DisplayName = "Capacity", Required = false,
-                    HeaderAliases = new[] { "capacity", "سعة", "seats", "passengers" } },
-                new() { Key = "Status", DisplayName = "Status", Required = false,
-                    HeaderAliases = new[] { "status", "حالة" } },
-                new() { Key = "Mileage", DisplayName = "Mileage", Required = false,
-                    HeaderAliases = new[] { "mileage", "عداد", "kilometers", "km" } },
-                // Optional short internal fleet/bus number (e.g. the real register's "COMP. Serial"),
-                // distinct from the license plate. Maintenance and Operations work-order/trip imports
-                // reference vehicles by this shorter number rather than the plate, so populating it
-                // here is what lets those uploads resolve to real vehicles instead of creating
-                // placeholders.
-                new() { Key = "BusNumber", DisplayName = "Bus Number", Required = false,
-                    HeaderAliases = new[] { "bus number", "comp. serial", "comp serial", "رقم الحافلة", "الرقم التسلسلي" } },
-            }
-        };
-
-        private static bool TryParseVehicleStatus(string raw, out VehicleStatus status)
-        {
-            var normalized = raw.Trim().ToLowerInvariant();
-            switch (normalized)
-            {
-                case "available":
-                case "متاح":
-                case "متاحة":
-                    status = VehicleStatus.Available; return true;
-                case "active":
-                case "نشط":
-                case "نشطة":
-                    status = VehicleStatus.Active; return true;
-                case "inmaintenance":
-                case "in maintenance":
-                case "maintenance":
-                case "تحت الصيانة":
-                case "صيانة":
-                    status = VehicleStatus.InMaintenance; return true;
-                case "outofservice":
-                case "out of service":
-                case "خارج الخدمة":
-                    status = VehicleStatus.OutOfService; return true;
-                default:
-                    status = VehicleStatus.Available; return false;
-            }
+            public string Category { get; set; } = string.Empty;
+            public string? Type { get; set; }
+            public int Year { get; set; }
+            public decimal? Km { get; set; }
+            public bool InStorage { get; set; }
+            public string? Driver1 { get; set; }
+            public string? Driver2 { get; set; }
+            public bool NoPlate { get; set; }
+            public bool OperatingCard { get; set; }
         }
 
+        private static FleetCategoryKpisDto ComputeFleetCategory(List<FleetRow> rows, int year, bool isBus)
+        {
+            int n = rows.Count;
+            var dto = new FleetCategoryKpisDto { HasData = n > 0, Vehicles = n, RecentModelsFromYear = year - 1 };
+            if (n == 0) return dto;
+
+            static double R(double v, int d) => System.Math.Round(v, d, System.MidpointRounding.AwayFromZero);
+            double Pct(int part, int whole) => whole == 0 ? 0 : R(part * 100.0 / whole, 1);
+            static string T(string? s) => (s ?? string.Empty).Trim();
+            static bool Starts(string? s, string prefix) => T(s).StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase);
+            static double KmOf(FleetRow r) => (double)(r.Km ?? 0);
+
+            var modelled = rows.Where(r => r.Year >= 1900).ToList();
+            var withKm = rows.Where(r => KmOf(r) > 0).ToList();
+
+            dto.InStorage = rows.Count(r => r.InStorage);
+            dto.Assigned = n - dto.InStorage;
+            dto.UtilisationPercent = Pct(dto.Assigned, n);
+            dto.AvgAgeYears = modelled.Count == 0 ? 0 : R(modelled.Sum(r => System.Math.Max(year - r.Year, 0)) / (double)modelled.Count, 2);
+            dto.AvgKm = withKm.Count == 0 ? 0 : R(withKm.Average(KmOf), 0);
+
+            dto.Coaches = rows.Count(r => Starts(r.Type, "Cot"));
+            dto.CityBuses = rows.Count(r => Starts(r.Type, "City"));
+            dto.Coasters = rows.Count(r => Starts(r.Type, "Costar") || Starts(r.Type, "Coaster"));
+            dto.MobileWorkshops = rows.Count(r => Starts(r.Type, "WS"));
+            dto.TwoDriverVehicles = rows.Count(r => T(r.Driver2).Length > 0);
+            dto.OlderThan5Years = modelled.Count(r => r.Year < year - 5);
+            dto.OlderThan10Years = modelled.Count(r => r.Year < year - 10);
+            dto.Over500kKm = rows.Count(r => KmOf(r) > 500000);
+
+            dto.NoKmReading = n - withKm.Count;
+            dto.NoLicensePlate = rows.Count(r => r.NoPlate);
+            dto.WithOperatingCard = rows.Count(r => r.OperatingCard);
+            dto.RecentModels = modelled.Count(r => r.Year >= year - 1);
+            dto.VehicleTypes = rows.Select(r => T(r.Type)).Where(t => t.Length > 0).Distinct(System.StringComparer.OrdinalIgnoreCase).Count();
+            dto.DriversAssigned = rows.SelectMany(r => new[] { T(r.Driver1), T(r.Driver2) })
+                .Where(d => d.Length > 0 && !d.Equals("Storage", System.StringComparison.OrdinalIgnoreCase))
+                .Distinct(System.StringComparer.OrdinalIgnoreCase).Count();
+            dto.NewestModelYear = modelled.Count > 0 ? modelled.Max(r => r.Year) : null;
+            dto.OldestModelYear = modelled.Count > 0 ? modelled.Min(r => r.Year) : null;
+
+            FleetCountItemDto Item(string label, int count) => new() { Label = label, Count = count, SharePercentage = Pct(count, n) };
+
+            dto.StatusSplit = new List<FleetCountItemDto> { Item("Assigned", dto.Assigned), Item("In storage", dto.InStorage) };
+
+            var typeGroups = rows.Where(r => T(r.Type).Length > 0)
+                .GroupBy(r => T(r.Type), System.StringComparer.OrdinalIgnoreCase)
+                .Select(g => new FleetTypeRowDto
+                {
+                    Type = g.Key,
+                    Vehicles = g.Count(),
+                    InStorage = g.Count(r => r.InStorage),
+                    Assigned = g.Count(r => !r.InStorage),
+                    AvgKm = g.Any(r => KmOf(r) > 0) ? R(g.Where(r => KmOf(r) > 0).Average(KmOf), 0) : 0
+                })
+                .OrderByDescending(t => t.Vehicles).ThenBy(t => t.Type)
+                .ToList();
+            dto.Types = typeGroups;
+
+            if (isBus)
+            {
+                dto.ClassSplit = new List<FleetCountItemDto>
+                {
+                    Item("Coach", dto.Coaches),
+                    Item("City", dto.CityBuses),
+                    Item("Coaster", dto.Coasters),
+                    Item("Other", n - dto.Coaches - dto.CityBuses - dto.Coasters)
+                };
+            }
+            else
+            {
+                // The service workbook shows its four largest types and everything else as Other.
+                var top = typeGroups.Take(4).ToList();
+                dto.ClassSplit = top.Select(t => Item(t.Type, t.Vehicles)).ToList();
+                dto.ClassSplit.Add(Item("Other", n - top.Sum(t => t.Vehicles)));
+            }
+
+            dto.ModelYears = modelled.GroupBy(r => r.Year).OrderBy(g => g.Key)
+                .Select(g => new FleetModelYearDto
+                {
+                    Year = g.Key,
+                    Vehicles = g.Count(),
+                    InStorage = g.Count(r => r.InStorage),
+                    Assigned = g.Count(r => !r.InStorage)
+                })
+                .ToList();
+
+            return dto;
+        }
         #endregion
 
+
+
         #region Bulk Upload
-        public async Task<ExcelImportResultDto> BulkUploadVehiclesAsync(System.IO.Stream excelStream)
+        // Imports one of Rawahel's two AX fleet registers (category Bus or Service) as it is
+        // exported. The register is a snapshot of that category:
+        //   - a vehicle is matched on its AX asset number ("Bus NO."), else on its plate, and updated
+        //     in place (trips and work orders keep pointing at it);
+        //   - a vehicle of the category missing from the uploaded register is marked as removed
+        //     from the register rather than deleted.
+        public async Task<ExcelImportResultDto> BulkUploadVehiclesAsync(System.IO.Stream excelStream, string category)
         {
-            // Loaded once, up front - the row handler below only ever reads/writes this in-memory
-            // dictionary, never queries the database again per row (fixes the N+1 query pattern
-            // the previous implementation had via GetAllAsync() inside the loop).
-            var existingVehicles = (await _vehicleRepository.GetAllAsync())
-                .GroupBy(v => NormalizePlate(v.LicensePlate))
+            category = string.Equals(category, CategoryService, System.StringComparison.OrdinalIgnoreCase) ? CategoryService : CategoryBus;
+
+            var vehicles = await _context.Vehicles.ToListAsync();
+            var byAsset = vehicles.Where(v => !string.IsNullOrWhiteSpace(v.AssetNumber))
+                .GroupBy(v => v.AssetNumber!.Trim(), System.StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First(), System.StringComparer.OrdinalIgnoreCase);
+            var byPlate = vehicles.GroupBy(v => NormalizePlate(v.LicensePlate))
                 .ToDictionary(g => g.Key, g => g.First());
+            var seen = new HashSet<Vehicle>();
+            int removed = 0;
+
+            static string Cut(string? s, int max)
+            {
+                var v = (s ?? string.Empty).Trim();
+                return v.Length > max ? v.Substring(0, max) : v;
+            }
+            static string? NullIfBlank(string s) => string.IsNullOrWhiteSpace(s) ? null : s;
+            static bool IsYes(string s) => s.Equals("Yes", System.StringComparison.OrdinalIgnoreCase) || s == "نعم" || s == "1" || s.Equals("true", System.StringComparison.OrdinalIgnoreCase);
 
             async Task<ExcelRowOutcomeResult> ProcessRow(ExcelRowContext ctx)
             {
-                var plate = ctx.GetString("LicensePlate");
-                if (string.IsNullOrEmpty(plate))
-                    return ExcelRowOutcomeResult.Skipped("Vehicle Plate Number is required.", "Vehicle Plate Number");
-                if (plate.Length > 20)
-                    return ExcelRowOutcomeResult.Skipped("Vehicle Plate Number cannot exceed 20 characters.", "Vehicle Plate Number");
+                var asset = Cut(ctx.GetString(DepartmentTemplates.FleetAssetNumber), 30);
+                if (asset.Length == 0)
+                    return ExcelRowOutcomeResult.Skipped("رقم الأصل (Bus NO.) مطلوب.", "Bus NO.");
 
-                var make = ctx.GetString("Make");
-                if (string.IsNullOrEmpty(make)) make = "Unknown";
-                if (make.Length > 50)
-                    return ExcelRowOutcomeResult.Skipped("Make cannot exceed 50 characters.", "Make");
+                var plateRaw = Cut(ctx.GetString(DepartmentTemplates.FleetPlate), 20);
+                var noPlate = plateRaw.Length == 0;
+                var plate = noPlate ? Cut(asset, 20) : plateRaw;
 
-                var model = ctx.GetString("Model");
-                if (string.IsNullOrEmpty(model))
-                    return ExcelRowOutcomeResult.Skipped("Model is required.", "Model / Vehicle Type");
-                if (model.Length > 50)
-                    return ExcelRowOutcomeResult.Skipped("Model cannot exceed 50 characters.", "Model / Vehicle Type");
+                byAsset.TryGetValue(asset, out var vehicle);
+                byPlate.TryGetValue(NormalizePlate(plate), out var plateOwner);
+                if (vehicle == null && plateOwner != null && (string.IsNullOrWhiteSpace(plateOwner.AssetNumber) ||
+                    string.Equals(plateOwner.AssetNumber, asset, System.StringComparison.OrdinalIgnoreCase)))
+                    vehicle = plateOwner;
+                if (plateOwner != null && vehicle != null && !ReferenceEquals(plateOwner, vehicle))
+                    return ExcelRowOutcomeResult.Skipped($"رقم اللوحة {plate} مسجل لمركبة أخرى ({plateOwner.AssetNumber ?? plateOwner.BusNumber}).", "ID NO.");
+                if (vehicle == null && plateOwner != null)
+                    return ExcelRowOutcomeResult.Skipped($"رقم اللوحة {plate} مسجل لمركبة أخرى ({plateOwner.AssetNumber ?? plateOwner.BusNumber}).", "ID NO.");
 
-                var yearStr = ctx.GetString("Year");
-                if (!int.TryParse(yearStr, out var year))
-                    return ExcelRowOutcomeResult.Skipped("Year is required and must be a whole number.", "Year");
-                if (year < 1900 || year > 2100)
-                    return ExcelRowOutcomeResult.Skipped("Year must be between 1900 and 2100.", "Year");
+                if (vehicle != null && seen.Contains(vehicle))
+                    return ExcelRowOutcomeResult.Skipped($"المركبة {asset} مكررة في الملف.", "Bus NO.");
 
-                decimal? capacity = null;
-                var capacityStr = ctx.GetString("Capacity");
-                if (!string.IsNullOrEmpty(capacityStr))
+                // Highest reading, as the workbook's "Highest KM" = MAX(MAxkilo, ActualKM1, ActualKM2).
+                var readings = new[]
                 {
-                    if (!decimal.TryParse(capacityStr, out var parsedCapacity))
-                        return ExcelRowOutcomeResult.Skipped("Capacity must be a valid number.", "Capacity");
-                    if (parsedCapacity <= 0 || parsedCapacity > 1000)
-                        return ExcelRowOutcomeResult.Skipped("Capacity must be greater than 0 and at most 1000.", "Capacity");
-                    capacity = parsedCapacity;
+                    ctx.GetDecimal(DepartmentTemplates.FleetHighestKm),
+                    ctx.GetDecimal(DepartmentTemplates.FleetMaxKilo),
+                    ctx.GetDecimal(DepartmentTemplates.FleetActualKm1),
+                    ctx.GetDecimal(DepartmentTemplates.FleetActualKm2)
+                }.Where(k => k.HasValue && k.Value >= 0 && k.Value <= 10000000m).Select(k => k!.Value).ToList();
+                decimal? highest = readings.Count > 0 ? readings.Max() : null;
+                var maxKilo = ctx.GetDecimal(DepartmentTemplates.FleetMaxKilo);
+
+                var year = ctx.GetInt(DepartmentTemplates.FleetModelYear) ?? 0;
+                if (year < 1900 || year > 2100) year = 0; // unknown model year
+
+                var responsibility = Cut(ctx.GetString(DepartmentTemplates.FleetResponsibility), 30);
+                var inStorage = responsibility.Equals("Storage", System.StringComparison.OrdinalIgnoreCase);
+                var name = Cut(ctx.GetString(DepartmentTemplates.FleetName), 50);
+                var type = Cut(ctx.GetString(DepartmentTemplates.FleetBusType), 30);
+
+                var isNew = vehicle == null;
+                vehicle ??= new Vehicle { Make = "Unknown", Status = VehicleStatus.Available };
+
+                vehicle.AssetNumber = asset;
+                vehicle.FleetCategory = category;
+                vehicle.RemovedFromRegister = false;
+                vehicle.LicensePlate = plate;
+                vehicle.NoLicensePlate = noPlate;
+                vehicle.BusNumber = NullIfBlank(Cut(ctx.GetString(DepartmentTemplates.FleetCompSerial), 30)) ?? vehicle.BusNumber;
+                vehicle.Model = name.Length > 0 ? name : (type.Length > 0 ? type : (vehicle.Model.Length > 0 ? vehicle.Model : asset));
+                vehicle.BusTypeCode = NullIfBlank(type);
+                vehicle.Year = year;
+                vehicle.ChassisNumber = NullIfBlank(Cut(ctx.GetString(DepartmentTemplates.FleetChassis), 30));
+                vehicle.HasAirConditioning = IsYes(ctx.GetString(DepartmentTemplates.FleetAirCond).Trim());
+                vehicle.HasOperatingCard = IsYes(ctx.GetString(DepartmentTemplates.FleetOperatingCard).Trim());
+                vehicle.MaxKilometers = maxKilo is >= 0 and <= 10000000m ? maxKilo : null;
+                vehicle.Mileage = highest;
+                vehicle.IsInStorage = inStorage;
+                vehicle.ResponsibilityCode = inStorage ? null : NullIfBlank(responsibility);
+                vehicle.ResponsibleEmployeeName = NullIfBlank(Cut(ctx.GetString(DepartmentTemplates.FleetDriverName), 150));
+                vehicle.SecondResponsibilityCode = NullIfBlank(Cut(ctx.GetString(DepartmentTemplates.FleetResponsibility2), 30));
+                vehicle.SecondDriverName = NullIfBlank(Cut(ctx.GetString(DepartmentTemplates.FleetDriver2Name), 150));
+                // The register's storage flag drives the simple ready/active status; a vehicle the
+                // maintenance module has put in the workshop or out of service keeps that status.
+                if (vehicle.Status is VehicleStatus.Available or VehicleStatus.Active)
+                    vehicle.Status = inStorage ? VehicleStatus.Available : VehicleStatus.Active;
+
+                seen.Add(vehicle);
+                byAsset[asset] = vehicle;
+                byPlate[NormalizePlate(plate)] = vehicle;
+                if (isNew)
+                {
+                    _context.Vehicles.Add(vehicle);
+                    vehicles.Add(vehicle);
                 }
 
-                var status = VehicleStatus.Available;
-                var statusStr = ctx.GetString("Status");
-                if (!string.IsNullOrEmpty(statusStr) && !TryParseVehicleStatus(statusStr, out status))
-                    return ExcelRowOutcomeResult.Skipped($"Status \"{statusStr}\" is not recognized. Use one of: Available, Active, InMaintenance, OutOfService.", "Status");
-
-                decimal? mileage = null;
-                var mileageStr = ctx.GetString("Mileage");
-                if (!string.IsNullOrEmpty(mileageStr))
-                {
-                    if (!decimal.TryParse(mileageStr, out var parsedMileage))
-                        return ExcelRowOutcomeResult.Skipped("Mileage must be a valid number.", "Mileage");
-                    if (parsedMileage < 0)
-                        return ExcelRowOutcomeResult.Skipped("Mileage cannot be negative.", "Mileage");
-                    mileage = parsedMileage;
-                }
-
-                var busNumber = ctx.GetString("BusNumber");
-                if (string.IsNullOrEmpty(busNumber)) busNumber = null;
-
-                // Vehicle Plate Number is the business key: a plate already on file is updated in
-                // place rather than duplicated, matching the requirement that re-uploading a known
-                // vehicle should not create a second record.
-                var key = NormalizePlate(plate);
-                if (existingVehicles.TryGetValue(key, out var existing))
-                {
-                    existing.Make = make;
-                    existing.Model = model;
-                    existing.Year = year;
-                    existing.Capacity = capacity;
-                    existing.Status = status;
-                    existing.Mileage = mileage;
-                    existing.BusNumber = busNumber;
-                    return ExcelRowOutcomeResult.Updated();
-                }
-
-                var vehicle = new Vehicle
-                {
-                    LicensePlate = plate,
-                    Make = make,
-                    Model = model,
-                    Year = year,
-                    Capacity = capacity,
-                    Status = status,
-                    Mileage = mileage,
-                    BusNumber = busNumber
-                };
-                await _vehicleRepository.AddAsync(vehicle);
-                existingVehicles[key] = vehicle; // so a duplicate plate later in the same file updates, not conflicts
-                return ExcelRowOutcomeResult.Inserted();
+                await System.Threading.Tasks.Task.CompletedTask;
+                return isNew ? ExcelRowOutcomeResult.Inserted() : ExcelRowOutcomeResult.Updated();
             }
 
             var result = await ExcelImportEngine.RunAsync(
                 excelStream,
-                VehicleTemplate,
+                DepartmentTemplates.FleetRegister,
                 ProcessRow,
-                _vehicleRepository.SaveChangesAsync,
+                async () =>
+                {
+                    // Only a register that actually imported vehicles may retire the ones it omits.
+                    if (seen.Count > 0)
+                    {
+                        foreach (var v in vehicles.Where(v => v.FleetCategory == category && !v.RemovedFromRegister && !seen.Contains(v)))
+                        {
+                            v.RemovedFromRegister = true;
+                            removed++;
+                        }
+                    }
+                    await _context.SaveChangesAsync();
+                },
                 _logger);
+
+            if (result.Success && seen.Count > 0)
+            {
+                var label = category == CategoryBus ? "الحافلات" : "مركبات الخدمات";
+                result.Message += removed > 0
+                    ? $" تم تحديث سجل {label} ({seen.Count} مركبة)، واعتبار {removed} مركبة غير موجودة في الملف خارج السجل."
+                    : $" تم تحديث سجل {label} ({seen.Count} مركبة).";
+            }
 
             if (result.InsertedRows + result.UpdatedRows > 0)
                 await DbMaintenanceHelper.RefreshStatisticsAsync(_context, _logger, "Vehicles");

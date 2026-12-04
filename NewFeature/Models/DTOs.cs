@@ -102,7 +102,7 @@ namespace NewFeature.Models
         [Required]
         public VehicleStatus Status { get; set; }
 
-        [Range(0, 5000000)]
+        [Range(0, 10000000)]
         public decimal? Mileage { get; set; }
 
         [StringLength(30)]
@@ -113,7 +113,7 @@ namespace NewFeature.Models
 
         public bool HasAirConditioning { get; set; }
 
-        [Range(0, 5000000)]
+        [Range(0, 10000000)]
         public decimal? MaxKilometers { get; set; }
 
         public bool IsInStorage { get; set; }
@@ -123,6 +123,14 @@ namespace NewFeature.Models
 
         [StringLength(150)]
         public string? ResponsibleEmployeeName { get; set; }
+
+        public string? AssetNumber { get; set; }
+        public string? FleetCategory { get; set; }
+        public bool RemovedFromRegister { get; set; }
+        public bool NoLicensePlate { get; set; }
+        public bool HasOperatingCard { get; set; }
+        public string? SecondResponsibilityCode { get; set; }
+        public string? SecondDriverName { get; set; }
     }
 
     public class RouteDto

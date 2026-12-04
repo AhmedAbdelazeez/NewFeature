@@ -17,8 +17,8 @@ namespace NewFeature.Services
         Task<VehicleDto> CreateVehicleAsync(VehicleDto dto);
         Task<bool> UpdateVehicleAsync(VehicleDto dto);
         Task<bool> DeleteVehicleAsync(int id);
-        Task<ExcelImportResultDto> BulkUploadVehiclesAsync(System.IO.Stream excelStream);
-        Task<FleetKpisDto> GetFleetKpisAsync();
+        Task<ExcelImportResultDto> BulkUploadVehiclesAsync(System.IO.Stream excelStream, string category);
+        Task<FleetKpisDto> GetFleetKpisAsync(System.DateTime? asOf = null);
 
         // Routes (single-record CRUD only - bulk upload and KPIs moved to IRouteOperationsService
         // as its own isolated module; see RouteOperationsService.cs)

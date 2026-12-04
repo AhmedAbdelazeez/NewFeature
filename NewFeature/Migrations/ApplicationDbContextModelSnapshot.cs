@@ -2608,6 +2608,10 @@ namespace NewFeature.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AssetNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("BusNumber")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -2624,7 +2628,14 @@ namespace NewFeature.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("FleetCategory")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<bool>("HasAirConditioning")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasOperatingCard")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsInStorage")
@@ -2653,6 +2664,12 @@ namespace NewFeature.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("NoLicensePlate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RemovedFromRegister")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ResponsibilityCode")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -2660,6 +2677,14 @@ namespace NewFeature.Migrations
                     b.Property<string>("ResponsibleEmployeeName")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SecondDriverName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SecondResponsibilityCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");

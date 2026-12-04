@@ -47,7 +47,7 @@ namespace NewFeature.Models
         // Optional odometer reading, in kilometers, as of the last Vehicle Management upload or
         // manual update. Distinct from MaintenanceWorkOrder.Odometer, which captures the reading
         // at the time of a specific repair - this field is the vehicle's current/last-known value.
-        [Range(0, 5000000, ErrorMessage = "Mileage must be zero or greater")]
+        [Range(0, 10000000, ErrorMessage = "Mileage must be zero or greater")]
         public decimal? Mileage { get; set; }
 
         // Chassis / VIN number, from the register's "Shasia NO." column. Null for vehicles missing
@@ -64,7 +64,7 @@ namespace NewFeature.Models
 
         // A maximum/limit kilometer value from the register ("MAxkilo"). This is not a live
         // odometer reading (see Mileage above) - the source register has no odometer column at all.
-        [Range(0, 5000000, ErrorMessage = "Max Kilometers must be zero or greater")]
+        [Range(0, 10000000, ErrorMessage = "Max Kilometers must be zero or greater")]
         public decimal? MaxKilometers { get; set; }
 
         // True when the register's "Responsibility" column reads "Storage" - the vehicle is parked
@@ -77,6 +77,34 @@ namespace NewFeature.Models
 
         [StringLength(150, ErrorMessage = "Responsible Employee Name cannot exceed 150 characters")]
         public string? ResponsibleEmployeeName { get; set; }
+
+        // ─── Fields of the AX fixed-assets register (buses / service vehicles files) ───
+        // AX asset number (column "Bus NO.", e.g. VHC_00000622, Workshop_0001): the key a
+        // re-uploaded register matches on. BusNumber above keeps the short "COMP. Serial".
+        [StringLength(30)]
+        public string? AssetNumber { get; set; }
+
+        // Which register the vehicle came from: "Bus" or "Service" (service vehicles: mobile
+        // workshops, trucks, cars ...). Null for vehicles entered by hand or by the older template.
+        [StringLength(20)]
+        public string? FleetCategory { get; set; }
+
+        // Set when the vehicle is no longer in the latest uploaded register of its category (sold,
+        // scrapped ...). The record is kept because trips and work orders point at it.
+        public bool RemovedFromRegister { get; set; }
+
+        // True when AX has no plate ("ID NO.") for the vehicle; LicensePlate then holds the asset
+        // number so it stays unique.
+        public bool NoLicensePlate { get; set; }
+
+        public bool HasOperatingCard { get; set; }
+
+        // Second driver ("Responsibility2" / "employeeADDNameBorrower").
+        [StringLength(30)]
+        public string? SecondResponsibilityCode { get; set; }
+
+        [StringLength(150)]
+        public string? SecondDriverName { get; set; }
 
         // Navigation property
         public ICollection<Trip> Trips { get; set; } = new List<Trip>();

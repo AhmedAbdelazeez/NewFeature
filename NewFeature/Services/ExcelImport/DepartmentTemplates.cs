@@ -143,6 +143,74 @@ namespace NewFeature.Services.ExcelImport
             }
         };
 
+        // ─────────── Fleet: the AX fixed-assets register (buses / service vehicles) ───────────
+        // Rawahel sends two files with the same AX layout - one for buses, one for service
+        // vehicles - each with a Dashboard sheet ahead of its "Data" sheet. The upload is told which
+        // register it is; the columns below are the AX headers as exported.
+        public const string FleetAssetNumber = "assetNumber";
+        public const string FleetCompSerial = "compSerial";
+        public const string FleetName = "name";
+        public const string FleetPlate = "plate";
+        public const string FleetChassis = "chassis";
+        public const string FleetBusType = "busType";
+        public const string FleetAirCond = "airCond";
+        public const string FleetModelYear = "modelYear";
+        public const string FleetOperatingCard = "operatingCard";
+        public const string FleetResponsibility = "responsibility";
+        public const string FleetDriverName = "driverName";
+        public const string FleetResponsibility2 = "responsibility2";
+        public const string FleetDriver2Name = "driver2Name";
+        public const string FleetMaxKilo = "maxKilo";
+        public const string FleetActualKm1 = "actualKm1";
+        public const string FleetActualKm2 = "actualKm2";
+        public const string FleetHighestKm = "highestKm";
+
+        public static ExcelTemplateDefinition FleetRegister { get; } = new()
+        {
+            TemplateName = "سجل الأسطول من AX (Fleet Register)",
+            SheetNameAliases = new[] { "Data", "Fleet", "Vehicles" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = FleetAssetNumber,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                new() { Key = FleetCompSerial, DisplayName = "COMP. Serial (الرقم التسلسلي)",
+                        HeaderAliases = new[] { "COMP. Serial", "COMP Serial", "الرقم التسلسلي" } },
+                new() { Key = FleetAssetNumber, DisplayName = "Bus NO. (رقم الأصل)", Required = true,
+                        HeaderAliases = new[] { "Bus NO.", "Bus NO", "Asset number", "رقم الأصل" } },
+                new() { Key = FleetName, DisplayName = "Name (اسم المركبة)",
+                        HeaderAliases = new[] { "Name", "Vehicle name", "اسم المركبة" } },
+                new() { Key = FleetPlate, DisplayName = "ID NO. (رقم اللوحة)",
+                        HeaderAliases = new[] { "ID NO.", "ID NO", "License Plate", "Vehicle Plate Number", "رقم اللوحة" } },
+                new() { Key = FleetChassis, DisplayName = "Shasia NO. (رقم الشاصي)",
+                        HeaderAliases = new[] { "Shasia NO.", "Chassis", "رقم الشاصي" } },
+                new() { Key = FleetBusType, DisplayName = "Bus Type (نوع المركبة)",
+                        HeaderAliases = new[] { "Bus Type", "Vehicle Type", "نوع المركبة", "نوع الحافلة" } },
+                new() { Key = FleetAirCond, DisplayName = "Air COND. (تكييف)",
+                        HeaderAliases = new[] { "Air COND.", "Air COND", "تكييف" } },
+                new() { Key = FleetModelYear, DisplayName = "Model (سنة الصنع)",
+                        HeaderAliases = new[] { "Model", "Model year", "سنة الصنع", "الموديل" } },
+                new() { Key = FleetOperatingCard, DisplayName = "OPER. Card (بطاقة تشغيل)",
+                        HeaderAliases = new[] { "OPER. Card", "OPER Card", "بطاقة تشغيل" } },
+                new() { Key = FleetResponsibility, DisplayName = "Responsibility (المسؤول / Storage)",
+                        HeaderAliases = new[] { "Responsibility", "المسؤول" } },
+                new() { Key = FleetDriverName, DisplayName = "employeeNameBorrower (اسم السائق)",
+                        HeaderAliases = new[] { "employeeNameBorrower", "اسم السائق" } },
+                new() { Key = FleetResponsibility2, DisplayName = "Responsibility2 (السائق الثاني)",
+                        HeaderAliases = new[] { "Responsibility2", "السائق الثاني" } },
+                new() { Key = FleetDriver2Name, DisplayName = "employeeADDNameBorrower (اسم السائق الثاني)",
+                        HeaderAliases = new[] { "employeeADDNameBorrower", "اسم السائق الثاني" } },
+                new() { Key = FleetMaxKilo, DisplayName = "MAxkilo",
+                        HeaderAliases = new[] { "MAxkilo", "Max KM" } },
+                new() { Key = FleetActualKm1, DisplayName = "ActualKM1",
+                        HeaderAliases = new[] { "ActualKM1" } },
+                new() { Key = FleetActualKm2, DisplayName = "ActualKM2",
+                        HeaderAliases = new[] { "ActualKM2" } },
+                new() { Key = FleetHighestKm, DisplayName = "Highest KM (أعلى قراءة عداد)",
+                        HeaderAliases = new[] { "Highest KM", "Mileage", "قراءة العداد" } }
+            }
+        };
+
         // ─────────── Finance: two templates, the account tree and the monthly figures ───────────
         // The chart of accounts (COA) is reference data that changes a few times a year; the trial
         // balance arrives every month. They are uploaded as two separate files for exactly that

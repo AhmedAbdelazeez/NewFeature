@@ -11,12 +11,16 @@
             <p class="text-muted mb-0" data-i18n="vehicles-subtitle">Manage vehicle assets, capacity, and current operational states</p>
         </div>
         <div>
-            <a class="btn btn-outline-secondary me-2" href="/templates/Vehicle_Management_Template.xlsx" download>
-                <i class="bi bi-download"></i> Download Template
+            <a class="btn btn-outline-secondary me-2" href="/api/vehicles/template" download title="سجل الأصول الثابتة من AX (نفس الأعمدة لملف الحافلات وملف مركبات الخدمات)">
+                <i class="bi bi-download"></i> <span>تحميل النموذج</span>
             </a>
-            <input type="file" id="bulkUploadFile" class="d-none" accept=".xlsx" onchange="handleBulkUpload(event, '/api/vehicles/bulk-upload')">
-            <button class="btn btn-neon-outline me-2" onclick="document.getElementById('bulkUploadFile').click()">
-                <i class="bi bi-file-earmark-excel"></i> <span data-i18n="vehicles-btn-bulk">Bulk Upload</span>
+            <input type="file" id="bulkUploadBuses" class="d-none" accept=".xlsx,.xls" onchange="handleBulkUpload(event, '/api/vehicles/bulk-upload?category=Bus')">
+            <button class="btn btn-neon-outline me-2" onclick="document.getElementById('bulkUploadBuses').click()" title="ملف الحافلات من AX (03_Fleet_Buses)">
+                <i class="bi bi-bus-front"></i> <span>رفع سجل الحافلات</span>
+            </button>
+            <input type="file" id="bulkUploadService" class="d-none" accept=".xlsx,.xls" onchange="handleBulkUpload(event, '/api/vehicles/bulk-upload?category=Service')">
+            <button class="btn btn-neon-outline me-2" onclick="document.getElementById('bulkUploadService').click()" title="ملف مركبات الخدمات من AX (04_Fleet_Service_Vehicles)">
+                <i class="bi bi-truck"></i> <span>رفع مركبات الخدمات</span>
             </button>
             <button class="btn btn-neon" onclick="openAddModal()">
                 <i class="bi bi-plus-circle me-1"></i> <span data-i18n="vehicles-btn-add">Add Vehicle</span>
@@ -200,6 +204,10 @@
             }
         }
 
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
         function renderVehicles(vehicles) {
             const tbody = document.getElementById("vehiclesList");
             tbody.innerHTML = "";
@@ -218,19 +226,20 @@
                 if (v.isInStorage) {
                     assignment = currentLang === 'en' ? '<span class="text-muted">In storage</span>' : '<span class="text-muted">في المستودع</span>';
                 } else if (v.responsibleEmployeeName) {
-                    assignment = `${v.responsibleEmployeeName}${v.responsibilityCode ? ' (' + v.responsibilityCode + ')' : ''}`;
+                    assignment = esc(v.responsibleEmployeeName) + (v.responsibilityCode ? ' (' + esc(v.responsibilityCode) + ')' : '')
+                        + (v.secondDriverName ? '<div class="text-muted small">+ ' + esc(v.secondDriverName) + '</div>' : '');
                 } else {
                     assignment = '—';
                 }
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
-                    <td><strong>${v.licensePlate}</strong></td>
-                    <td>${v.busNumber || '—'}</td>
-                    <td>${v.make} ${v.model}</td>
-                    <td>${v.year}</td>
+                    <td><strong>${v.noLicensePlate ? '<span class="text-muted">بدون لوحة</span>' : esc(v.licensePlate)}</strong></td>
+                    <td>${esc(v.assetNumber || v.busNumber) || '—'}${v.assetNumber && v.busNumber ? '<div class="text-muted small">' + esc(v.busNumber) + '</div>' : ''}${v.fleetCategory ? '<div class="small" style="color:#b0841a">' + (v.fleetCategory === 'Bus' ? 'حافلة' : 'مركبة خدمات') + '</div>' : ''}</td>
+                    <td>${esc(v.model)}${v.busTypeCode ? '<div class="text-muted small">' + esc(v.busTypeCode) + '</div>' : ''}</td>
+                    <td>${v.year >= 1900 ? v.year : '—'}</td>
                     <td>${capacityText}</td>
-                    <td>${badge}</td>
+                    <td>${v.removedFromRegister ? '<span class="badge badge-glow-danger">خارج السجل</span>' : badge}</td>
                     <td>${assignment}</td>
                     <td class="text-end">
                         <button class="btn btn-neon-outline btn-sm me-2" onclick="viewVehicleDetails(${v.id})"><i class="bi bi-eye"></i></button>
@@ -432,6 +441,7 @@
                         msg += "\nErrors:\n" + errText.slice(0, 5).join('\n');
                         if (errText.length > 5) msg += `\n...and ${errText.length - 5} more errors.`;
                     }
+                    if (result.message) msg = result.message + '\n' + msg;
                     alert(msg);
                 } else {
                     const text = await res.text();
