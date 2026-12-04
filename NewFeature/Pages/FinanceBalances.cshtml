@@ -14,11 +14,13 @@
     var landing = new DepartmentUploadLanding
     {
         Title = "الأرصدة والحركات المالية",
-        Subtitle = "رفع ميزان المراجعة الشهري (مدين / دائن لكل حساب) لكل فرع. المؤشرات المحسوبة منه تظهر في لوحة المؤشرات التنفيذية.",
+        Subtitle = "رفع ميزان المراجعة الشهري (مدين / دائن لكل حساب) لكل فرع: اختر الفرع ثم ارفع ملفه. المؤشرات المحسوبة منه تظهر في لوحة المؤشرات التنفيذية.",
         Icon = "bi-cash-coin",
         TemplateUrl = "/api/finance/balances/template",
         UploadUrl = "/api/finance/balances/bulk-upload",
-        Sheets = new[] { DepartmentTemplates.FinanceBalancesFile }
+        Sheets = new[] { DepartmentTemplates.FinanceBalancesFile },
+        // One file per branch, like their own workbook (sheet B1 / B2): the choice files every row.
+        BranchChoices = NewFeature.Models.FinanceAccountBalance.KnownBranches
     };
 }
 <partial name="_DepartmentUploadLanding" model="landing" />
@@ -27,7 +29,7 @@
     <i class="bi bi-info-circle mt-1"></i>
     <div>
         يجب رفع <a href="/FinanceAccounts">شجرة الحسابات (COA)</a> قبل رفع الأرصدة، فكل رقم حساب يُصنَّف من خلالها ويُرفض الصف إن لم يكن موجوداً فيها.
-        كل رفع يحمل حركة شهره فقط (لا مجموعاً تراكمياً)، ويُميَّز الصف بـ (التاريخ + الفرع + رقم الحساب) فإعادة رفع نفس الشهر تُحدّث الأرقام ولا تكررها.
+        اختر الفرع أولاً ثم ارفع ملف هذا الفرع (ملف لكل فرع). كل رفع يحمل حركة شهره فقط (لا مجموعاً تراكمياً)، ويُميَّز الصف بـ (التاريخ + الفرع + رقم الحساب) فإعادة رفع نفس الشهر تُحدّث الأرقام ولا تكررها.
     </div>
 </div>
 
@@ -79,7 +81,10 @@
                 ],
                 fields: [
                     { key: 'date', label: 'Date (تاريخ نهاية الفترة)', type: 'date', required: true, col: 4 },
-                    { key: 'branch', label: 'Branch (الفرع) - يُترك فارغاً للفرع الواحد', col: 4 },
+                    {
+                        key: 'branch', label: 'Branch (الفرع)', type: 'select', required: true, col: 4,
+                        options: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(NewFeature.Models.FinanceAccountBalance.KnownBranches.Select(b => new { value = b, label = b })))
+                    },
                     { key: 'accountNumber', label: 'Account No (رقم الحساب)', required: true, col: 4 },
                     { key: 'openingBalance', label: 'BBF (الرصيد الافتتاحي)', type: 'number', col: 4 },
                     { key: 'debit', label: 'Debit (مدين)', type: 'number', col: 4 },

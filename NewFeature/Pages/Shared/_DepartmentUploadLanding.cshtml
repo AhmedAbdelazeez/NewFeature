@@ -45,10 +45,27 @@
                     <label for="uploadBranchName" class="form-label small text-muted mb-1">اسم الورشة / الفرع</label>
                     <input type="text" id="uploadBranchName" class="form-control form-control-glass mb-3" value="الورشة المركزية">
                 }
+                @if (Model.BranchChoices is { Count: > 0 })
+                {
+                    @* Nothing is preselected: the uploader must say which branch the file is before
+                       the file picker even opens. *@
+                    <label for="uploadBranchChoice" class="form-label small text-muted mb-1">الفرع <span class="text-danger">*</span></label>
+                    <div class="mb-3">
+                        <select id="uploadBranchChoice" class="form-select form-control-glass"
+                                onchange="this.classList.remove('is-invalid')">
+                            <option value="" selected disabled>-- اختر الفرع قبل الرفع --</option>
+                            @foreach (var choice in Model.BranchChoices)
+                            {
+                                <option value="@choice">@choice</option>
+                            }
+                        </select>
+                        <div class="invalid-feedback">اختر الفرع أولاً، ثم ارفع ملف هذا الفرع.</div>
+                    </div>
+                }
 
                 <input type="file" id="departmentUploadFile" class="d-none" accept=".xlsx,.xls"
                        onchange="departmentUpload(event)">
-                <button class="btn btn-neon align-self-start" onclick="document.getElementById('departmentUploadFile').click()">
+                <button class="btn btn-neon align-self-start" onclick="departmentPickFile()">
                     <i class="bi bi-file-earmark-excel me-1"></i> رفع ملف إكسل
                 </button>
             </div>
@@ -58,11 +75,25 @@
 </div>
 
 <script>
+    function departmentPickFile() {
+        const branchChoice = document.getElementById('uploadBranchChoice');
+        if (branchChoice && !branchChoice.value) {
+            branchChoice.classList.add('is-invalid');
+            branchChoice.focus();
+            return;
+        }
+        document.getElementById('departmentUploadFile').click();
+    }
+
     function departmentUpload(event) {
         let url = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UploadUrl));
         const branch = document.getElementById('uploadBranchName');
         if (branch) {
             url += (url.indexOf('?') >= 0 ? '&' : '?') + 'branchName=' + encodeURIComponent(branch.value || 'الورشة المركزية');
+        }
+        const branchChoice = document.getElementById('uploadBranchChoice');
+        if (branchChoice && branchChoice.value) {
+            url += (url.indexOf('?') >= 0 ? '&' : '?') + 'branch=' + encodeURIComponent(branchChoice.value);
         }
         // Every records table on the page is refreshed with whatever the file changed.
         rawahelExcelUpload(event, url, () => window.RawahelCrud && RawahelCrud.reloadAll());

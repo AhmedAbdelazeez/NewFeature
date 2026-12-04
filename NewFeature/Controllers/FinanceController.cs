@@ -359,7 +359,7 @@ namespace NewFeature.Controllers
                     "ملاحظات:",
                     "- الملف يحتوي على ورقة بيانات واحدة، وقد تم تعبئة أرقام الحسابات وأسمائها مسبقاً من شجرة الحسابات.",
                     "- املأ تاريخ نهاية الفترة (مثال: 30/09/2026) والفرع في كل صف. يمكن سحب الخلية لأسفل لتعبئة باقي الصفوف.",
-                    "- اترك عمود الفرع فارغاً إذا كانت الشركة بفرع واحد، ويُسجل تلقائياً باسم \"فرع 1\".",
+                    "- اختيار الفرع (فرع 1 أو فرع 2) في صفحة الرفع إلزامي قبل رفع الملف، وتُسجَّل كل صفوف الملف لهذا الفرع مهما كان في عمود Branch. ارفع ملفاً منفصلاً لكل فرع.",
                     "- املأ المدين (Debit) والدائن (Credit) لحركة الفترة، والرصيد الافتتاحي (BBF) إن وُجد. الحركة = مدين − دائن، والرصيد = الافتتاحي + الحركة، ويُحسبان تلقائياً.",
                     "- عمود الرصيد (Balance) اختياري: يُستخدم فقط إذا لم تتوفر أرقام المدين والدائن.",
                     "- كل صف يُميَّز بـ (التاريخ + الفرع + رقم الحساب): إعادة رفع نفس الشهر تُحدّث الأرقام ولا تكررها.",
@@ -428,9 +428,18 @@ namespace NewFeature.Controllers
         public async Task<IActionResult> BulkUploadChartOfAccounts(Microsoft.AspNetCore.Http.IFormFile file) =>
             await RunUploadAsync(file, stream => _financeService.BulkUploadChartOfAccountsAsync(stream));
 
+        // ?branch=فرع 2 is required: the uploader picks the branch before the file, and every row of
+        // the sheet is filed under it.
         [HttpPost("balances/bulk-upload")]
-        public async Task<IActionResult> BulkUploadBalances(Microsoft.AspNetCore.Http.IFormFile file) =>
-            await RunUploadAsync(file, stream => _financeService.BulkUploadBalancesAsync(stream));
+        public async Task<IActionResult> BulkUploadBalances(
+            Microsoft.AspNetCore.Http.IFormFile file, [FromQuery] string? branch = null)
+        {
+            var chosen = branch?.Trim();
+            if (string.IsNullOrEmpty(chosen) || !FinanceAccountBalance.KnownBranches.Contains(chosen))
+                return BadRequest("اختر الفرع (" + string.Join(" أو ", FinanceAccountBalance.KnownBranches) + ") قبل رفع الملف.");
+
+            return await RunUploadAsync(file, stream => _financeService.BulkUploadBalancesAsync(stream, chosen));
+        }
 
         // The previous single-workbook upload, kept working alongside the two above.
         [HttpPost("bulk-upload")]

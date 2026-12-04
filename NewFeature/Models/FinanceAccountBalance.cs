@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -13,6 +14,10 @@ namespace NewFeature.Models
         // What a row that arrives without a branch is filed under: the single-branch case, and
         // every balance uploaded before the branch column existed.
         public const string DefaultBranch = "فرع 1";
+
+        // The branches the finance team reports. The upload page offers these as its branch
+        // choice, and the filters always list them even before a branch has any figures on file.
+        public static readonly IReadOnlyList<string> KnownBranches = new[] { DefaultBranch, "فرع 2" };
 
         public int Id { get; set; }
 

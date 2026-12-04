@@ -20,5 +20,9 @@ namespace NewFeature.Pages.Shared
 
         // Maintenance tags every uploaded work order with the workshop it came from.
         public bool AskForBranch { get; init; }
+
+        // Finance picks the branch from a fixed list instead, and must pick one before uploading:
+        // the whole file is filed under the chosen branch, sent as ?branch=.
+        public IReadOnlyList<string>? BranchChoices { get; init; }
     }
 }

@@ -54,7 +54,8 @@ namespace NewFeature.Services
         // The two approved uploads: the account tree, and one month's figures. Each stream must
         // already be a readable, seekable .xlsx stream - see ExcelCompatibility.EnsureXlsxStream.
         Task<ExcelImportResultDto> BulkUploadChartOfAccountsAsync(System.IO.Stream excelStream);
-        Task<ExcelImportResultDto> BulkUploadBalancesAsync(System.IO.Stream excelStream);
+        // branch: files every row under that branch; null reads each row's own Branch column.
+        Task<ExcelImportResultDto> BulkUploadBalancesAsync(System.IO.Stream excelStream, string? branch = null);
 
         // The older single-workbook upload carrying both the COA sheet and the الحركات المالية
         // sheet, kept so a file prepared against the previous template still imports.

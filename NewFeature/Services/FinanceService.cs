@@ -422,7 +422,9 @@ namespace NewFeature.Services
 
             return new FinanceBalanceFilterOptionsDto
             {
-                Branches = Distinct(branches),
+                // Every known branch is offered even before it has figures on file, so فرع 2 can be
+                // picked the day the finance team starts reporting it.
+                Branches = Distinct(FinanceAccountBalance.KnownBranches.Concat(branches)),
                 Dates = dates,
                 Mappings = Distinct(accounts.Select(a => a.Mapping)),
                 RsmClassifications = Distinct(accounts.Select(a => a.RsmClassification)),
@@ -950,8 +952,11 @@ namespace NewFeature.Services
         public async Task<ExcelImportResultDto> BulkUploadChartOfAccountsAsync(System.IO.Stream excelStream) =>
             await ImportChartOfAccountsAsync(excelStream, DepartmentTemplates.FinanceChartOfAccountsFile);
 
-        public async Task<ExcelImportResultDto> BulkUploadBalancesAsync(System.IO.Stream excelStream) =>
-            await ImportBalancesAsync(excelStream, DepartmentTemplates.FinanceBalancesFile);
+        // A branch chosen on the upload page files every row of the file under that branch, which
+        // matches their own workbook (one sheet per branch). With no choice, each row's own Branch
+        // column decides, and a blank one falls back to the default branch.
+        public async Task<ExcelImportResultDto> BulkUploadBalancesAsync(System.IO.Stream excelStream, string? branch = null) =>
+            await ImportBalancesAsync(excelStream, DepartmentTemplates.FinanceBalancesFile, branch);
 
         // The older single-workbook upload (COA + الحركات المالية in one file), kept working so a
         // file prepared against the previous template still imports: the same two row handlers, run
@@ -1049,8 +1054,9 @@ namespace NewFeature.Services
         }
 
         private async Task<ExcelImportResultDto> ImportBalancesAsync(
-            System.IO.Stream excelStream, ExcelTemplateDefinition template)
+            System.IO.Stream excelStream, ExcelTemplateDefinition template, string? uploadBranch = null)
         {
+            var fileBranch = string.IsNullOrWhiteSpace(uploadBranch) ? null : NormalizeBranch(uploadBranch);
             var balances = await _context.FinanceAccountBalances.ToListAsync();
             var accounts = await _context.ChartOfAccounts.AsNoTracking()
                 .ToDictionaryAsync(a => a.AccountNumber, a => a.AccountName, StringComparer.OrdinalIgnoreCase);
@@ -1087,7 +1093,7 @@ namespace NewFeature.Services
                     var dto = new FinanceAccountBalanceDto
                     {
                         Date = row.GetDate(DepartmentTemplates.FinanceBalanceDate)?.Date ?? default,
-                        Branch = row.GetString(DepartmentTemplates.FinanceBalanceBranch),
+                        Branch = fileBranch ?? row.GetString(DepartmentTemplates.FinanceBalanceBranch),
                         AccountNumber = row.GetString(DepartmentTemplates.FinanceBalanceAccountNumber),
                         AccountName = row.GetString(DepartmentTemplates.FinanceBalanceAccountName),
                         OpeningBalance = opening ?? 0m,
