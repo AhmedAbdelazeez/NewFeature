@@ -83,12 +83,22 @@ namespace NewFeature.Services.ExcelImport
         };
 
         // ─────────── Human Resources: one employee roster ───────────
+        // The AX "current employees" export as Rawahel sends it (Employee, Arabic Name, Employee
+        // Name, Department, Employee group, Work start date, Birth date, Nationality Id,
+        // Qualification Id, Detailed status, Salary, Rating ...). A KPI-pack workbook whose first
+        // sheet is a Dashboard is read from its Data sheet. The Arabic headers of the older
+        // hand-filled template are still accepted.
+        public const string HrEmployeeCode = "employeeCode";
         public const string HrEmployeeName = "employeeName";
+        public const string HrEmployeeNameEn = "employeeNameEn";
         public const string HrDepartment = "department";
+        public const string HrEmployeeGroup = "employeeGroup";
         public const string HrJobTitle = "jobTitle";
         public const string HrPhone = "phone";
         public const string HrJoinDate = "joinDate";
+        public const string HrBirthDate = "birthDate";
         public const string HrNationality = "nationality";
+        public const string HrQualification = "qualification";
         public const string HrEmploymentStatus = "employmentStatus";
         public const string HrSalary = "salary";
         public const string HrRating = "rating";
@@ -96,28 +106,40 @@ namespace NewFeature.Services.ExcelImport
         public static ExcelTemplateDefinition Hr { get; } = new()
         {
             TemplateName = "Employee Roster (كشف الموظفين)",
+            SheetNameAliases = new[] { "Data", "Employees", "الموظفين" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
             IdentityColumnKey = HrEmployeeName,
             Columns = new List<ExcelColumnDefinition>
             {
-                new() { Key = HrEmployeeName, DisplayName = "اسم الموظف", Required = true,
-                        HeaderAliases = new[] { "اسم الموظف", "employee name" } },
-                new() { Key = HrDepartment, DisplayName = "القسم", Required = true,
-                        HeaderAliases = new[] { "القسم", "الإدارة", "الادارة", "department" } },
-                new() { Key = HrJobTitle, DisplayName = "المسمى الوظيفي",
-                        HeaderAliases = new[] { "المسمى", "job title" } },
-                new() { Key = HrPhone, DisplayName = "رقم الجوال",
-                        HeaderAliases = new[] { "الجوال", "phone" } },
-                // JoinDate is what makes the retention rate computable, so it is mandatory.
-                new() { Key = HrJoinDate, DisplayName = "تاريخ التعيين", Required = true,
-                        HeaderAliases = new[] { "تاريخ التعيين", "join date", "hire date" } },
-                new() { Key = HrNationality, DisplayName = "الجنسية",
-                        HeaderAliases = new[] { "الجنسية", "nationality" } },
-                new() { Key = HrEmploymentStatus, DisplayName = "حالة الموظف", Required = true,
-                        HeaderAliases = new[] { "حالة الموظف", "employment status" } },
-                new() { Key = HrSalary, DisplayName = "الراتب",
-                        HeaderAliases = new[] { "الراتب", "salary" } },
-                new() { Key = HrRating, DisplayName = "التقييم",
-                        HeaderAliases = new[] { "التقييم", "rating" } }
+                new() { Key = HrEmployeeCode, DisplayName = "Employee (رقم الموظف)",
+                        HeaderAliases = new[] { "Employee", "Personnel number", "رقم الموظف", "الرقم الوظيفي", "كود الموظف" } },
+                new() { Key = HrEmployeeName, DisplayName = "Arabic Name (اسم الموظف)", Required = true,
+                        HeaderAliases = new[] { "Arabic Name", "اسم الموظف", "الاسم العربي" } },
+                new() { Key = HrEmployeeNameEn, DisplayName = "Employee Name (الاسم بالإنجليزي)",
+                        HeaderAliases = new[] { "Employee Name", "English Name", "الاسم بالإنجليزي", "الاسم الإنجليزي" } },
+                new() { Key = HrJobTitle, DisplayName = "Iqama Profession (المهنة)",
+                        HeaderAliases = new[] { "Iqama Profession", "المسمى الوظيفي", "المسمى", "المهنة", "job title" } },
+                new() { Key = HrDepartment, DisplayName = "Department (الإدارة)", Required = true,
+                        HeaderAliases = new[] { "Department", "القسم", "الإدارة", "الادارة" } },
+                new() { Key = HrEmployeeGroup, DisplayName = "Employee group (مجموعة الموظف)",
+                        HeaderAliases = new[] { "Employee group", "مجموعة الموظف" } },
+                new() { Key = HrJoinDate, DisplayName = "Work start date (تاريخ التعيين)", Required = true,
+                        HeaderAliases = new[] { "Work start date", "تاريخ التعيين", "join date", "hire date" } },
+                new() { Key = HrBirthDate, DisplayName = "Birth date (تاريخ الميلاد)",
+                        HeaderAliases = new[] { "Birth date", "تاريخ الميلاد" } },
+                new() { Key = HrNationality, DisplayName = "Nationality Id (الجنسية)",
+                        HeaderAliases = new[] { "Nationality Id", "Nationality", "الجنسية" } },
+                new() { Key = HrQualification, DisplayName = "Qualification Id (المؤهل)",
+                        HeaderAliases = new[] { "Qualification Id", "Qualification", "المؤهل" } },
+                new() { Key = HrEmploymentStatus, DisplayName = "Detailed status (حالة الموظف)",
+                        HeaderAliases = new[] { "Detailed status", "حالة الموظف", "employment status" } },
+                new() { Key = HrSalary, DisplayName = "Salary (الراتب)",
+                        HeaderAliases = new[] { "Salary", "الراتب" } },
+                new() { Key = HrRating, DisplayName = "Rating (التقييم)",
+                        HeaderAliases = new[] { "Rating", "التقييم" } },
+                new() { Key = HrPhone, DisplayName = "Phone (رقم الجوال)",
+                        HeaderAliases = new[] { "Phone", "رقم الجوال", "الجوال" } }
             }
         };
 
@@ -441,11 +463,18 @@ namespace NewFeature.Services.ExcelImport
         public const string OperationsActualKm = "actualKm";
         public const string OperationsDiesel = "diesel";
         public const string OperationsPlannedKm = "plannedKm";
+        public const string OperationsAmount = "amount";
         public const string OperationsCompletion = "completion";
 
+        // The columns of AX's "Operation Report", in AX's own order and spelling. Rawahel's KPI
+        // package sends it as the "Data" sheet behind a "Dashboard" sheet, so the importer looks
+        // for that sheet by name first and only falls back to the first sheet for a plain export.
         public static ExcelTemplateDefinition Operations { get; } = new()
         {
             TemplateName = "سجل أوامر التشغيل (Operations Dispatch Log)",
+            SheetNameAliases = new[] { "Data", "Operations", "Operation Report" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
             IdentityColumnKey = OperationsRentOrder,
             Columns = new List<ExcelColumnDefinition>
             {
@@ -453,7 +482,7 @@ namespace NewFeature.Services.ExcelImport
                 // Name", "Location" / "From Location", "Driver Name" / "ADD. Driver Name"). The
                 // engine resolves those by exact header name first, which is why each alias list
                 // below spells the header out in full rather than relying on a keyword.
-                new() { Key = OperationsDirection, DisplayName = "Direction (كود الخط)", Required = true,
+                new() { Key = OperationsDirection, DisplayName = "Direction (كود الخط)",
                         HeaderAliases = new[] { "Direction", "كود الخط" } },
                 new() { Key = OperationsDirectionName, DisplayName = "Direction Name (اسم الخط)",
                         HeaderAliases = new[] { "Direction Name", "اسم الخط" } },
@@ -461,7 +490,7 @@ namespace NewFeature.Services.ExcelImport
                         HeaderAliases = new[] { "Rent Order", "أمر الايجار", "امر الايجار" } },
                 new() { Key = OperationsCustomerAccount, DisplayName = "Customer account (حساب العميل)",
                         HeaderAliases = new[] { "Customer account", "حساب العميل" } },
-                new() { Key = OperationsCustomerName, DisplayName = "Name (اسم العميل)", Required = true,
+                new() { Key = OperationsCustomerName, DisplayName = "Name (اسم العميل)",
                         HeaderAliases = new[] { "Name", "اسم العميل" } },
                 new() { Key = OperationsBusType, DisplayName = "Bus Type (نوع الحافلة)",
                         HeaderAliases = new[] { "Bus Type", "نوع الحافلة" } },
@@ -477,7 +506,7 @@ namespace NewFeature.Services.ExcelImport
                         HeaderAliases = new[] { "PlannedEnd", "Planned End" } },
                 new() { Key = OperationsDriverNo, DisplayName = "Driver NO. (رقم السائق)",
                         HeaderAliases = new[] { "Driver NO.", "Driver NO", "رقم السائق" } },
-                new() { Key = OperationsDriverName, DisplayName = "Driver Name (اسم السائق)", Required = true,
+                new() { Key = OperationsDriverName, DisplayName = "Driver Name (اسم السائق)",
                         HeaderAliases = new[] { "Driver Name", "اسم السائق" } },
                 new() { Key = OperationsAddDriverNo, DisplayName = "ADD. Driver (رقم السائق المساعد)",
                         HeaderAliases = new[] { "ADD. Driver", "رقم السائق المساعد" } },
@@ -495,6 +524,8 @@ namespace NewFeature.Services.ExcelImport
                         HeaderAliases = new[] { "Desiel", "Diesel" } },
                 new() { Key = OperationsPlannedKm, DisplayName = "PlannedKM (كم مخطط)",
                         HeaderAliases = new[] { "PlannedKM", "Planned KM" } },
+                new() { Key = OperationsAmount, DisplayName = "Amount (مبلغ الرحلة)",
+                        HeaderAliases = new[] { "Amount", "مبلغ الرحلة", "المبلغ" } },
                 new() { Key = OperationsCompletion, DisplayName = "Completeion (حالة التنفيذ)", Required = true,
                         HeaderAliases = new[] { "Completeion", "Completion", "حالة التنفيذ" } }
             }

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace NewFeature.Models
 {
@@ -8,15 +9,16 @@ namespace NewFeature.Models
     // a Vehicle, Route and Identity-user foreign key for every row, and a monthly dispatch sheet
     // would manufacture thousands of placeholder vehicles, routes and user accounts that nobody
     // ever asked for. Every Operations KPI is a count, distinct-count or sum over these columns.
+    //
+    // The sheet is AX's "Operation Report" exactly as Rawahel exports it, and every one of its rows
+    // is a trip: lines with no customer name, no driver name or no direction code are still trips
+    // the company ran, so only the rental order, bus, date and status are mandatory. The same
+    // rental order, bus, direction and day can legitimately appear more than once, so the rows have
+    // no natural unique key - an upload replaces the whole period it covers instead.
     public class OperationsDispatchRecord
     {
         public int Id { get; set; }
 
-        // Direction + Rent Order + Bus number + delivery date is what makes a dispatch line unique:
-        // the same rental order legitimately appears once per bus, and once per direction (a
-        // morning and an evening leg), so all four are needed to re-import a corrected month
-        // without duplicating rows.
-        [Required(ErrorMessage = "كود الخط (Direction) مطلوب")]
         [StringLength(50)]
         public string Direction { get; set; } = string.Empty;
 
@@ -30,7 +32,6 @@ namespace NewFeature.Models
         [StringLength(50)]
         public string? CustomerAccount { get; set; }
 
-        [Required(ErrorMessage = "اسم العميل مطلوب")]
         [StringLength(250)]
         public string CustomerName { get; set; } = string.Empty;
 
@@ -50,7 +51,6 @@ namespace NewFeature.Models
         [StringLength(50)]
         public string? DriverNumber { get; set; }
 
-        [Required(ErrorMessage = "اسم السائق مطلوب")]
         [StringLength(250)]
         public string DriverName { get; set; } = string.Empty;
 
@@ -69,7 +69,7 @@ namespace NewFeature.Models
         [StringLength(200)]
         public string? ToLocation { get; set; }
 
-        [Range(0, 1000000)]
+        // AX fills this with the bus's odometer reading, not the trip's distance.
         public double? ActualKm { get; set; }
 
         [Range(0, 1000000)]
@@ -77,6 +77,11 @@ namespace NewFeature.Models
 
         [Range(0, 1000000)]
         public double? DieselLiters { get; set; }
+
+        // The trip's sales value in SAR (AX "Amount"). AX only started pricing trips in 2026, so
+        // earlier rows carry zero.
+        [Precision(18, 2)]
+        public decimal? Amount { get; set; }
 
         [Required(ErrorMessage = "حالة التنفيذ مطلوبة")]
         [StringLength(50)]

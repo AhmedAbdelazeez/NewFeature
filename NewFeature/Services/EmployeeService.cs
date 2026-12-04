@@ -54,8 +54,11 @@ namespace NewFeature.Services
             {
                 var term = search.Trim();
                 dtos = dtos.Where(e =>
+                    Contains(e.EmployeeCode, term) ||
                     Contains(e.FullNameEn, term) ||
                     Contains(e.FullNameAr, term) ||
+                    Contains(e.Nationality, term) ||
+                    Contains(e.EmployeeGroup, term) ||
                     Contains(e.PhoneNumber, term) ||
                     Contains(e.Role, term) ||
                     Contains(e.DepartmentNameEn, term) ||
@@ -100,6 +103,12 @@ namespace NewFeature.Services
                 JoinDate = dto.JoinDate,
                 Salary = dto.Salary,
                 Rating = dto.Rating,
+                EmployeeCode = NullIfBlank(dto.EmployeeCode?.Trim()),
+                BirthDate = dto.BirthDate,
+                EmployeeGroup = NullIfBlank(dto.EmployeeGroup?.Trim()),
+                Nationality = NullIfBlank(dto.Nationality?.Trim()),
+                Qualification = NullIfBlank(dto.Qualification?.Trim()),
+                EmploymentStatus = NullIfBlank(dto.EmploymentStatus?.Trim()),
                 IsSaudi = dto.IsSaudi,
                 IsActive = dto.IsActive,
                 UserId = string.IsNullOrEmpty(dto.UserId) ? null : dto.UserId
@@ -125,6 +134,12 @@ namespace NewFeature.Services
             employee.JoinDate = dto.JoinDate;
             employee.Salary = dto.Salary;
             employee.Rating = dto.Rating;
+            employee.EmployeeCode = NullIfBlank(dto.EmployeeCode?.Trim());
+            employee.BirthDate = dto.BirthDate;
+            employee.EmployeeGroup = NullIfBlank(dto.EmployeeGroup?.Trim());
+            employee.Nationality = NullIfBlank(dto.Nationality?.Trim());
+            employee.Qualification = NullIfBlank(dto.Qualification?.Trim());
+            employee.EmploymentStatus = NullIfBlank(dto.EmploymentStatus?.Trim());
             employee.IsSaudi = dto.IsSaudi;
             employee.IsActive = dto.IsActive;
             employee.UserId = string.IsNullOrEmpty(dto.UserId) ? null : dto.UserId;
@@ -247,95 +262,131 @@ namespace NewFeature.Services
         #endregion
 
         #region HR KPIs Calculator
-        public async Task<HrKpisDto> GetHrKpisAsync()
+        // Computes Rawahel's "HR: current employees" workbook the way its formulas do: everything
+        // counts the employees on the payroll (IsActive - AX status "Working"), and tenure and age
+        // are measured at asOf (today unless given, e.g. the workbook's own snapshot date).
+        public async Task<HrKpisDto> GetHrKpisAsync(DateTime? asOf = null)
         {
-            var employees = await _context.Employees
-                .Include(e => e.User)
-                .ThenInclude(u => u != null ? u.AssignedTasks : null)
+            var at = (asOf ?? DateTime.UtcNow.AddHours(3)).Date; // Saudi calendar day
+
+            var all = await _context.Employees.AsNoTracking()
+                .Select(e => new
+                {
+                    e.IsActive,
+                    e.IsSaudi,
+                    e.JoinDate,
+                    e.BirthDate,
+                    e.EmployeeGroup,
+                    e.Nationality,
+                    e.Qualification,
+                    e.Salary,
+                    e.Rating,
+                    Department = e.Department != null ? e.Department.NameAr : null
+                })
                 .ToListAsync();
 
-            var evaluations = await _context.EmployeeEvaluations.ToListAsync();
+            var staff = all.Where(e => e.IsActive).ToList();
+            int headcount = staff.Count;
+            // Rounded half away from zero, as Excel displays it (31.25% -> 31.3%).
+            double Pct(int part, int whole) => whole == 0 ? 0 : Math.Round(part * 100.0 / whole, 1, MidpointRounding.AwayFromZero);
+            static string Clean(string? v) => (v ?? string.Empty).Trim();
 
-            int totalEmployees = employees.Count;
-            int activeCount = employees.Count(e => e.IsActive);
-            int leaversCount = totalEmployees - activeCount;
-
-            double saudization = 0;
-            double retention = 0;
-            double avgRating = 0;
-            double avgEvaluation = 0;
-            decimal avgSalary = 0;
-            double avgTasks = 0;
-
-            // Employee Retention Rate (نسبة بقاء الموظفين): of the people who were already on the
-            // payroll twelve months ago, what share is still on it today. Measuring it over that
-            // cohort - rather than over everyone ever hired - is what keeps a hiring spree from
-            // inflating the figure, since this year's new joiners had no chance to leave yet.
-            // When the roster has nobody with a full year of service (a freshly uploaded sheet,
-            // or a brand-new department), that cohort is empty and the rate falls back to the
-            // plain active-headcount share so the card still reports something truthful.
-            var retentionCohortStart = DateTime.UtcNow.Date.AddYears(-1);
-            var retentionCohort = employees.Where(e => e.JoinDate.Date <= retentionCohortStart).ToList();
-
-            if (retentionCohort.Count > 0)
+            var dto = new HrKpisDto
             {
-                retention = ((double)retentionCohort.Count(e => e.IsActive) / retentionCohort.Count) * 100;
-            }
-            else if (totalEmployees > 0)
-            {
-                retention = ((double)activeCount / totalEmployees) * 100;
-            }
-
-            if (totalEmployees > 0)
-            {
-                int saudiCount = employees.Count(e => e.IsSaudi);
-                saudization = ((double)saudiCount / totalEmployees) * 100;
-
-                avgRating = employees.Average(e => e.Rating);
-
-                avgSalary = employees.Average(e => e.Salary);
-
-                var userIds = employees.Where(e => !string.IsNullOrEmpty(e.UserId)).Select(e => e.UserId).ToList();
-                int totalTasks = await _context.Tasks.CountAsync(t => userIds.Contains(t.AssignedToUserId));
-                avgTasks = (double)totalTasks / totalEmployees;
-            }
-
-            if (evaluations.Count > 0)
-            {
-                avgEvaluation = evaluations.Average(ee => ee.EvaluationScore);
-            }
-
-            return new HrKpisDto
-            {
-                SaudizationRateActual = Math.Round(saudization, 1),
-                SaudizationRateTarget = 35.0, // Target Saudization: 35%
-
-                RetentionRateActual = Math.Round(retention, 1),
-                RetentionRateTarget = 90.0, // Target Retention: 90%
-
-                AvgRatingActual = Math.Round(avgRating, 1),
-                AvgRatingTarget = 4.0, // Target Rating out of 5
-
-                AvgEvaluationActual = Math.Round(avgEvaluation, 1),
-                AvgEvaluationTarget = 80.0, // Target Evaluation Score: 80%
-
-                TotalEmployeesActual = totalEmployees,
-                TotalEmployeesTarget = 20, // Target workforce size: 20 employees
-
-                AvgSalaryActual = Math.Round(avgSalary, 2),
-                AvgSalaryTarget = 9000.00m, // Target Average Salary: 9000 SAR
-
-                AvgTasksPerEmployeeActual = Math.Round(avgTasks, 1),
-                AvgTasksPerEmployeeTarget = 4.0, // Target Average Tasks per Employee: 4
-
-                ActiveEmployeesActual = activeCount,
-                LeaversCountActual = leaversCount,
-
-                // Turnover is retention's complement over the same cohort, so the two cards on the
-                // dashboard always add up to 100% instead of telling two different stories.
-                TurnoverRateActual = Math.Round(100.0 - retention, 1),
-                TurnoverRateTarget = 10.0
+                HasData = headcount > 0,
+                AsOf = at,
+                Headcount = headcount,
+                InactiveCount = all.Count - headcount
             };
+            if (headcount == 0) return dto;
+
+            bool IsDriver(string? group)
+            {
+                var g = Clean(group);
+                return g.IndexOf("DRIV", StringComparison.OrdinalIgnoreCase) >= 0 || g.Contains("سائق");
+            }
+            bool IsDegree(string? qualification)
+            {
+                var q = Clean(qualification);
+                return q.Contains("بكالوريوس") || q.Contains("جامعي") || q.Contains("ماجستير") || q.Contains("دكتوراه") ||
+                       q.IndexOf("bachelor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       q.IndexOf("master", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       q.IndexOf("phd", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+
+            // Row 1 - headcount, Saudization, drivers, nationalities
+            dto.SaudiCount = staff.Count(e => e.IsSaudi);
+            dto.SaudizationPercent = Pct(dto.SaudiCount, headcount);
+            dto.DriversCount = staff.Count(e => IsDriver(e.EmployeeGroup));
+            dto.DriversSharePercent = Pct(dto.DriversCount, headcount);
+            dto.NationalitiesCount = staff.Select(e => Clean(e.Nationality)).Where(n => n.Length > 0).Distinct().Count();
+
+            // Row 2 - tenure and age
+            dto.AvgTenureYears = Math.Round(staff.Average(e => (at - e.JoinDate.Date).TotalDays) / 365.25, 2, MidpointRounding.AwayFromZero);
+            dto.JoinedLast12Months = staff.Count(e => e.JoinDate.Date > at.AddYears(-1));
+            dto.TenPlusYearsCount = staff.Count(e => e.JoinDate.Date <= at.AddYears(-10));
+            var born = staff.Where(e => e.BirthDate.HasValue).Select(e => e.BirthDate!.Value.Date).ToList();
+            if (born.Count > 0)
+                dto.AvgAgeYears = Math.Round(born.Average(b => (at - b).TotalDays) / 365.25, 2, MidpointRounding.AwayFromZero);
+            dto.Under30Count = born.Count(b => b > at.AddYears(-30));
+            dto.Age50PlusCount = born.Count(b => b <= at.AddYears(-50));
+
+            // Row 3 - departments, education, payroll, ratings
+            dto.DepartmentsCount = staff.Select(e => Clean(e.Department)).Where(d => d.Length > 0).Distinct().Count();
+            dto.BachelorOrHigherCount = staff.Count(e => IsDegree(e.Qualification));
+            dto.Payroll = staff.Sum(e => e.Salary);
+            dto.AvgSalary = Math.Round(dto.Payroll / headcount, 0, MidpointRounding.AwayFromZero);
+            dto.RatedCount = staff.Count(e => e.Rating.HasValue);
+            dto.RatingCoveragePercent = Pct(dto.RatedCount, headcount);
+
+            // Details
+            HrCountItemDto Item(string label, int count) => new() { Label = label, Count = count, SharePercentage = Pct(count, headcount) };
+
+            dto.NationalitySplit = new List<HrCountItemDto>
+            {
+                Item("Saudi", dto.SaudiCount),
+                Item("Non-Saudi", headcount - dto.SaudiCount)
+            };
+
+            dto.EmployeeGroups = staff
+                .GroupBy(e => Clean(e.EmployeeGroup) is { Length: > 0 } g ? g : "-")
+                .Select(g => Item(g.Key, g.Count()))
+                .OrderByDescending(i => i.Count).ThenBy(i => i.Label)
+                .ToList();
+
+            dto.AgeBands = new List<HrCountItemDto>
+            {
+                Item("Under 30", dto.Under30Count),
+                Item("30 to 39", born.Count(b => b > at.AddYears(-40) && b <= at.AddYears(-30))),
+                Item("40 to 49", born.Count(b => b > at.AddYears(-50) && b <= at.AddYears(-40))),
+                Item("50 and over", dto.Age50PlusCount)
+            };
+
+            dto.TopNationalities = staff
+                .GroupBy(e => Clean(e.Nationality) is { Length: > 0 } n ? n : "-")
+                .Select(g => Item(g.Key, g.Count()))
+                .OrderByDescending(i => i.Count).ThenBy(i => i.Label)
+                .Take(10)
+                .ToList();
+
+            dto.Departments = staff
+                .GroupBy(e => Clean(e.Department) is { Length: > 0 } d ? d : "-")
+                .Select(g =>
+                {
+                    int count = g.Count(), saudi = g.Count(e => e.IsSaudi);
+                    return new HrDepartmentRowDto
+                    {
+                        Department = g.Key,
+                        Headcount = count,
+                        SaudiCount = saudi,
+                        SaudizationPercent = Pct(saudi, count),
+                        Payroll = g.Sum(e => e.Salary)
+                    };
+                })
+                .OrderByDescending(d => d.Headcount).ThenBy(d => d.Department)
+                .ToList();
+
+            return dto;
         }
         #endregion
 
@@ -360,6 +411,12 @@ namespace NewFeature.Services
                 JoinDate = e.JoinDate,
                 Salary = e.Salary,
                 Rating = e.Rating,
+                EmployeeCode = e.EmployeeCode,
+                BirthDate = e.BirthDate,
+                EmployeeGroup = e.EmployeeGroup,
+                Nationality = e.Nationality,
+                Qualification = e.Qualification,
+                EmploymentStatus = e.EmploymentStatus,
                 IsSaudi = e.IsSaudi,
                 IsActive = e.IsActive,
                 UserId = e.UserId,
@@ -385,39 +442,51 @@ namespace NewFeature.Services
             };
         }
         #endregion
-        #region Bulk upload (approved single-sheet employee roster)
-        // Imports the approved HR template: one row per employee. Departments named in the sheet
-        // are created on the fly, and an employee already on file (matched on Arabic name) is
-        // updated rather than duplicated, so re-uploading a corrected roster is safe.
+        #region Bulk upload (AX employee roster)
+        // Imports the AX "current employees" roster (or the older hand-filled HR template): one row
+        // per employee. The file is a snapshot of who is on the payroll, so:
+        //   - an employee already on file is matched on the AX employee number (or, for files without
+        //     one, the Arabic name) and updated rather than duplicated;
+        //   - departments named in the sheet are created on the fly;
+        //   - anyone on file who is active but missing from the uploaded roster is marked as no longer
+        //     working (records are kept: they carry evaluations and system accounts).
         public async Task<ExcelImportResultDto> BulkUploadEmployeesAsync(System.IO.Stream excelStream)
         {
             var departments = await _context.Departments.ToListAsync();
             var employees = await _context.Employees.ToListAsync();
+            var byCode = employees.Where(e => !string.IsNullOrWhiteSpace(e.EmployeeCode))
+                .GroupBy(e => e.EmployeeCode!.Trim(), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var seen = new HashSet<Employee>();
+            var today = DateTime.UtcNow.AddHours(3).Date;
+            int deactivated = 0;
 
-            return await ExcelImportEngine.RunAsync(
+            var result = await ExcelImportEngine.RunAsync(
                 excelStream,
                 DepartmentTemplates.Hr,
                 async row =>
                 {
-                    var name = row.GetString(DepartmentTemplates.HrEmployeeName);
-                    if (string.IsNullOrWhiteSpace(name))
-                        return ExcelRowOutcomeResult.Skipped("اسم الموظف مطلوب.", "اسم الموظف");
+                    var nameAr = Truncate(row.GetString(DepartmentTemplates.HrEmployeeName), 150);
+                    var nameEn = Truncate(row.GetString(DepartmentTemplates.HrEmployeeNameEn), 150);
+                    if (string.IsNullOrWhiteSpace(nameAr)) nameAr = nameEn;
+                    if (string.IsNullOrWhiteSpace(nameAr))
+                        return ExcelRowOutcomeResult.Skipped("اسم الموظف مطلوب.", "Arabic Name");
+                    if (string.IsNullOrWhiteSpace(nameEn)) nameEn = nameAr;
 
-                    // Without a join date the retention rate has no cohort to measure, so a row
-                    // missing it is rejected instead of quietly defaulting to today.
                     var joinDate = row.GetDate(DepartmentTemplates.HrJoinDate);
                     if (joinDate == null)
-                        return ExcelRowOutcomeResult.Skipped("تاريخ التعيين غير مقروء. استخدم الصيغة يوم/شهر/سنة.", "تاريخ التعيين");
-                    if (joinDate.Value.Date > DateTime.UtcNow.Date)
-                        return ExcelRowOutcomeResult.Skipped("تاريخ التعيين في المستقبل.", "تاريخ التعيين");
+                        return ExcelRowOutcomeResult.Skipped("تاريخ التعيين غير مقروء. استخدم الصيغة يوم/شهر/سنة.", "Work start date");
+                    if (joinDate.Value.Date > today)
+                        return ExcelRowOutcomeResult.Skipped("تاريخ التعيين في المستقبل.", "Work start date");
 
-                    var departmentName = row.GetString(DepartmentTemplates.HrDepartment);
+                    var departmentName = Truncate(row.GetString(DepartmentTemplates.HrDepartment), 100);
                     if (string.IsNullOrWhiteSpace(departmentName))
-                        return ExcelRowOutcomeResult.Skipped("القسم مطلوب.", "القسم");
+                        return ExcelRowOutcomeResult.Skipped("الإدارة مطلوبة.", "Department");
 
                     var department = departments.FirstOrDefault(d =>
                         string.Equals(d.NameAr, departmentName, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(d.NameEn, departmentName, StringComparison.OrdinalIgnoreCase));
+                        string.Equals(d.NameEn, departmentName, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(d.Code, departmentName, StringComparison.OrdinalIgnoreCase));
                     if (department == null)
                     {
                         department = new Department
@@ -431,63 +500,93 @@ namespace NewFeature.Services
                         departments.Add(department);
                     }
 
-                    var role = row.GetString(DepartmentTemplates.HrJobTitle);
+                    var code = Truncate(row.GetString(DepartmentTemplates.HrEmployeeCode), 30);
+                    var role = Truncate(row.GetString(DepartmentTemplates.HrJobTitle), 100);
                     if (string.IsNullOrWhiteSpace(role)) role = "موظف";
 
-                    var phone = row.GetString(DepartmentTemplates.HrPhone);
+                    var phone = Truncate(row.GetString(DepartmentTemplates.HrPhone), 20);
                     if (string.IsNullOrWhiteSpace(phone)) phone = "-";
-                    if (phone.Length > 20) phone = phone.Substring(0, 20);
 
                     var salary = row.GetDecimal(DepartmentTemplates.HrSalary) ?? 0m;
                     if (salary < 0) salary = 0m;
 
-                    // The entity constrains Rating to 1-5; a blank or out-of-range cell settles on
-                    // the neutral middle score rather than failing the whole row.
-                    var rating = row.GetInt(DepartmentTemplates.HrRating) ?? 3;
-                    if (rating < 1) rating = 1;
-                    if (rating > 5) rating = 5;
+                    // Blank stays blank: the dashboard reports how many employees were rated.
+                    int? rating = row.GetInt(DepartmentTemplates.HrRating);
+                    if (rating is < 1 or > 5) rating = null;
 
-                    var isSaudi = ParseIsSaudi(row.GetString(DepartmentTemplates.HrNationality));
-                    var isActive = ParseIsActive(row.GetString(DepartmentTemplates.HrEmploymentStatus));
+                    var birthDate = row.GetDate(DepartmentTemplates.HrBirthDate);
+                    if (birthDate != null && birthDate.Value.Date >= today) birthDate = null;
 
-                    var existing = employees.FirstOrDefault(e =>
-                        string.Equals(e.FullNameAr, name, StringComparison.OrdinalIgnoreCase));
+                    var nationality = Truncate(row.GetString(DepartmentTemplates.HrNationality), 60);
+                    var status = Truncate(row.GetString(DepartmentTemplates.HrEmploymentStatus), 50);
 
-                    if (existing != null)
+                    Employee? existing = null;
+                    if (!string.IsNullOrWhiteSpace(code)) byCode.TryGetValue(code, out existing);
+                    existing ??= employees.FirstOrDefault(e =>
+                        string.IsNullOrWhiteSpace(e.EmployeeCode) &&
+                        string.Equals(e.FullNameAr, nameAr, StringComparison.OrdinalIgnoreCase));
+
+                    var isNew = existing == null;
+                    var employee = existing ?? new Employee();
+                    employee.EmployeeCode = string.IsNullOrWhiteSpace(code) ? employee.EmployeeCode : code;
+                    employee.FullNameAr = nameAr;
+                    employee.FullNameEn = nameEn;
+                    employee.Role = role;
+                    employee.Department = department;
+                    employee.JoinDate = joinDate.Value.Date;
+                    employee.BirthDate = birthDate?.Date;
+                    employee.EmployeeGroup = NullIfBlank(Truncate(row.GetString(DepartmentTemplates.HrEmployeeGroup), 50));
+                    employee.Nationality = NullIfBlank(nationality);
+                    employee.Qualification = NullIfBlank(Truncate(row.GetString(DepartmentTemplates.HrQualification), 60));
+                    employee.EmploymentStatus = NullIfBlank(status);
+                    employee.Salary = salary;
+                    employee.Rating = rating;
+                    employee.IsSaudi = ParseIsSaudi(nationality);
+                    employee.IsActive = ParseIsActive(status);
+                    if (isNew || phone != "-") employee.PhoneNumber = phone;
+
+                    seen.Add(employee);
+                    if (isNew)
                     {
-                        existing.FullNameEn = name;
-                        existing.PhoneNumber = phone;
-                        existing.Role = role;
-                        existing.Department = department;
-                        existing.JoinDate = joinDate.Value.Date;
-                        existing.Salary = salary;
-                        existing.Rating = rating;
-                        existing.IsSaudi = isSaudi;
-                        existing.IsActive = isActive;
-                        return ExcelRowOutcomeResult.Updated();
+                        _context.Employees.Add(employee);
+                        employees.Add(employee);
+                        if (!string.IsNullOrWhiteSpace(employee.EmployeeCode)) byCode[employee.EmployeeCode] = employee;
                     }
 
-                    var employee = new Employee
-                    {
-                        FullNameAr = name,
-                        FullNameEn = name,
-                        PhoneNumber = phone,
-                        Role = role,
-                        Department = department,
-                        JoinDate = joinDate.Value.Date,
-                        Salary = salary,
-                        Rating = rating,
-                        IsSaudi = isSaudi,
-                        IsActive = isActive
-                    };
-                    _context.Employees.Add(employee);
-                    employees.Add(employee);
                     await System.Threading.Tasks.Task.CompletedTask;
-                    return ExcelRowOutcomeResult.Inserted();
+                    return isNew ? ExcelRowOutcomeResult.Inserted() : ExcelRowOutcomeResult.Updated();
                 },
-                () => _context.SaveChangesAsync(),
+                async () =>
+                {
+                    // Only a roster that actually imported people may retire the ones it omits.
+                    if (seen.Count > 0)
+                    {
+                        foreach (var e in employees.Where(e => e.IsActive && !seen.Contains(e)))
+                        {
+                            e.IsActive = false;
+                            deactivated++;
+                        }
+                    }
+                    await _context.SaveChangesAsync();
+                },
                 _logger);
+
+            if (result.Success && seen.Count > 0)
+            {
+                result.Message += deactivated > 0
+                    ? $" تم اعتبار {deactivated} موظف غير موجود في الكشف المرفوع خارج الخدمة."
+                    : " الكشف المرفوع يغطي كل الموظفين المسجلين.";
+            }
+            return result;
         }
+
+        private static string Truncate(string? value, int max)
+        {
+            var v = (value ?? string.Empty).Trim();
+            return v.Length > max ? v.Substring(0, max) : v;
+        }
+
+        private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
         private static bool ParseIsSaudi(string? raw)
         {
@@ -498,16 +597,21 @@ namespace NewFeature.Services
             return value.Contains("سعودي") || value.IndexOf("saudi", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        // AX writes "Working" for everyone on the payroll; blank (older template) also means active.
         private static bool ParseIsActive(string? raw)
         {
             var value = (raw ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(value)) return true;
+            if (value.Equals("Working", StringComparison.OrdinalIgnoreCase) || value.Contains("على رأس العمل") ||
+                value.Equals("Active", StringComparison.OrdinalIgnoreCase) || value.Equals("نشط"))
+                return true;
             if (value.Contains("منته") || value.Contains("مستقيل") || value.Contains("مفصول") ||
                 value.Contains("ترك") || value.Contains("مغادر") ||
-                value.IndexOf("resigned", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                value.IndexOf("terminated", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                value.IndexOf("resign", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                value.IndexOf("terminat", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 value.IndexOf("inactive", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                value.IndexOf("left", StringComparison.OrdinalIgnoreCase) >= 0)
+                value.IndexOf("left", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                value.IndexOf("end", StringComparison.OrdinalIgnoreCase) >= 0)
                 return false;
             return true;
         }

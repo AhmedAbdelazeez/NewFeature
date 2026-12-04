@@ -593,8 +593,23 @@ namespace NewFeature.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("BirthDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("DepartmentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("EmployeeCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EmployeeGroup")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("EmploymentStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("FullNameAr")
                         .IsRequired()
@@ -615,12 +630,20 @@ namespace NewFeature.Migrations
                     b.Property<DateTime>("JoinDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("Rating")
+                    b.Property<string>("Qualification")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int?>("Rating")
                         .HasColumnType("int");
 
                     b.Property<string>("Role")
@@ -1540,6 +1563,10 @@ namespace NewFeature.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("BusNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1618,8 +1645,7 @@ namespace NewFeature.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DeliveryDate", "RentOrder", "BusNumber", "Direction")
-                        .IsUnique();
+                    b.HasIndex("DeliveryDate", "RentOrder", "BusNumber", "Direction");
 
                     b.ToTable("OperationsDispatchRecords");
                 });

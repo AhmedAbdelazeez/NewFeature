@@ -23,88 +23,143 @@ namespace NewFeature.Services
         }
 
         #region KPIs Calculation
-        // Ten indicators, every one of them a count, a distinct-count or a sum over the approved
-        // Operations dispatch log (one row per bus assigned to a rental order on a day) - the
-        // department's one template.
+        // The eighteen indicators of Rawahel's "Operations: trips" KPI workbook (08_Operations_Trips),
+        // each computed the way that workbook's Dashboard sheet computes it, so the dashboard shows
+        // the same figures the department sees in its own file.
         public async Task<OperationsKpisDto> GetOperationsKpisAsync()
         {
-            var records = await _context.OperationsDispatchRecords.AsNoTracking().ToListAsync();
+            // Only the columns the indicators read: the table holds hundreds of thousands of trips.
+            var rows = await _context.OperationsDispatchRecords.AsNoTracking()
+                .Select(r => new
+                {
+                    r.DeliveryDate,
+                    r.Completion,
+                    r.CustomerAccount,
+                    r.CustomerName,
+                    r.BusNumber,
+                    r.DriverNumber,
+                    r.AdditionalDriverNumber,
+                    r.Direction,
+                    r.DirectionName,
+                    r.PlannedKm,
+                    r.DieselLiters,
+                    r.Amount
+                })
+                .ToListAsync();
 
-            int totalOrders = records.Count;
-            int completed = records.Count(r => r.IsCompleted);
-            double completionRate = totalOrders > 0 ? (double)completed / totalOrders * 100.0 : 0;
+            var dto = new OperationsKpisDto();
+            int trips = rows.Count;
+            if (trips == 0) return dto;
 
-            int rentalOrders = records.Select(r => r.RentOrder).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            dto.HasData = true;
+            var first = rows.Min(r => r.DeliveryDate).Date;
+            var latest = rows.Max(r => r.DeliveryDate).Date;
+            dto.PeriodStart = first;
+            dto.PeriodEnd = latest;
+            dto.CurrentYear = latest.Year;
 
-            // The customer account code identifies a client far more reliably than its written
-            // name, which arrives with inconsistent spacing across months; the name is only used
-            // for rows where no account code was recorded.
-            int clientsServed = records
-                .Select(r => !string.IsNullOrWhiteSpace(r.CustomerAccount) ? r.CustomerAccount.Trim() : r.CustomerName.Trim())
-                .Where(k => !string.IsNullOrWhiteSpace(k))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
+            double Pct(double part, double whole) => whole > 0 ? Math.Round(part / whole * 100.0, 2) : 0;
 
-            int busesDeployed = records
-                .Select(r => r.BusNumber.Trim())
-                .Where(b => !string.IsNullOrWhiteSpace(b))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
+            // Status, exactly as the workbook counts it: "Completed", "Canceled*", "Started".
+            int completed = rows.Count(r => IsStatus(r.Completion, "Completed"));
+            int cancelled = rows.Count(r => (r.Completion ?? "").Trim().StartsWith("Canceled", StringComparison.OrdinalIgnoreCase));
+            int started = rows.Count(r => IsStatus(r.Completion, "Started"));
 
-            // A dispatch line can carry a second (relief) driver; both count as drivers who worked.
-            var drivers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var r in records)
+            dto.TotalDispatchOrders = trips;
+            dto.CompletedOrdersCount = completed;
+            dto.CompletionRatePercent = Pct(completed, trips);
+            dto.CancelledCount = cancelled;
+            dto.CancellationRatePercent = Pct(cancelled, trips);
+            dto.StartedNotClosedCount = started;
+
+            // Trips per calendar day of the period the data covers (01/01/2025 - 30/11/2026 = 699).
+            int calendarDays = (latest - first).Days + 1;
+            dto.TripsPerDay = Math.Round((double)trips / calendarDays, 1);
+
+            // This year to date against the same months of last year: the workbook's
+            // "TRIPS 2026 VS JAN-NOV 2025" with the year and the cut-off month taken from the data.
+            int year = latest.Year;
+            var prevYearStart = new DateTime(year - 1, 1, 1);
+            var prevYearCutoff = new DateTime(year - 1, latest.Month, 1).AddMonths(1);
+            dto.TripsCurrentYear = rows.Count(r => r.DeliveryDate.Year == year);
+            dto.TripsPreviousYear = rows.Count(r => r.DeliveryDate.Year == year - 1);
+            dto.TripsPreviousYearSamePeriod = rows.Count(r => r.DeliveryDate >= prevYearStart && r.DeliveryDate < prevYearCutoff);
+            dto.TripsGrowthPercent = dto.TripsPreviousYearSamePeriod > 0
+                ? Math.Round(((double)dto.TripsCurrentYear / dto.TripsPreviousYearSamePeriod - 1) * 100.0, 2)
+                : null;
+
+            double diesel = rows.Sum(r => r.DieselLiters ?? 0);
+            double plannedKm = rows.Sum(r => r.PlannedKm ?? 0);
+            dto.TotalDieselLiters = diesel;
+            dto.TotalPlannedKm = plannedKm;
+            dto.DieselPer100PlannedKm = plannedKm > 0 ? Math.Round(diesel / plannedKm * 100.0, 1) : 0;
+            dto.DieselPerTrip = Math.Round(diesel / trips, 1);
+
+            dto.ClientsServedCount = DistinctCount(rows.Select(r => r.CustomerAccount));
+            dto.BusesDeployedCount = DistinctCount(rows.Select(r => r.BusNumber));
+            dto.DriversAssignedCount = DistinctCount(rows.Select(r => r.DriverNumber).Concat(rows.Select(r => r.AdditionalDriverNumber)));
+            dto.RoutesCount = DistinctCount(rows.Select(r => r.Direction));
+            dto.TwoDriverTripsCount = rows.Count(r => !string.IsNullOrWhiteSpace(r.AdditionalDriverNumber));
+            dto.TripAmountCurrentYear = Math.Round(rows.Where(r => r.DeliveryDate.Year == year).Sum(r => r.Amount ?? 0), 2);
+
+            // Details: trip status, top five customers, trips by month, top ten routes.
+            dto.StatusBreakdown = new List<OperationsCountItemDto>
             {
-                AddDriver(drivers, r.DriverNumber, r.DriverName);
-                AddDriver(drivers, r.AdditionalDriverNumber, r.AdditionalDriverName);
-            }
+                new() { Label = "Completed", Count = completed, SharePercentage = Pct(completed, trips) },
+                new() { Label = "Canceled", Count = cancelled, SharePercentage = Pct(cancelled, trips) },
+                new() { Label = "Started", Count = started, SharePercentage = Pct(started, trips) },
+                new() { Label = "Other", Count = trips - completed - cancelled - started, SharePercentage = Pct(trips - completed - cancelled - started, trips) }
+            };
 
-            double plannedKm = records.Sum(r => r.PlannedKm ?? 0);
-            double actualKm = records.Sum(r => r.ActualKm ?? 0);
-            double diesel = records.Sum(r => r.DieselLiters ?? 0);
+            var topCustomers = rows
+                .Where(r => !string.IsNullOrWhiteSpace(r.CustomerName))
+                .GroupBy(r => r.CustomerName.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => new OperationsCountItemDto { Label = g.Key, Count = g.Count(), SharePercentage = Pct(g.Count(), trips) })
+                .OrderByDescending(c => c.Count)
+                .Take(5)
+                .ToList();
+            int otherCustomers = trips - topCustomers.Sum(c => c.Count);
+            topCustomers.Add(new OperationsCountItemDto { Label = "Other", Count = otherCustomers, SharePercentage = Pct(otherCustomers, trips) });
+            dto.TopCustomers = topCustomers;
 
-            int distinctDays = records.Select(r => r.DeliveryDate.Date).Distinct().Count();
-            double averageOrdersPerDay = distinctDays > 0 ? (double)totalOrders / distinctDays : 0;
+            dto.Monthly = rows
+                .GroupBy(r => new DateTime(r.DeliveryDate.Year, r.DeliveryDate.Month, 1))
+                .OrderBy(g => g.Key)
+                .Select(g => new OperationsMonthDto
+                {
+                    Month = g.Key,
+                    Trips = g.Count(),
+                    Completed = g.Count(r => IsStatus(r.Completion, "Completed")),
+                    DieselLiters = g.Sum(r => r.DieselLiters ?? 0),
+                    PlannedKm = g.Sum(r => r.PlannedKm ?? 0)
+                })
+                .ToList();
 
-            var topDirections = records
-                .Where(r => !string.IsNullOrWhiteSpace(r.Direction))
-                .GroupBy(r => r.Direction.Trim(), StringComparer.OrdinalIgnoreCase)
+            dto.TopDirections = rows
+                .Where(r => !string.IsNullOrWhiteSpace(r.DirectionName))
+                .GroupBy(r => r.DirectionName!.Trim(), StringComparer.OrdinalIgnoreCase)
                 .Select(g => new OperationsDirectionUsageDto
                 {
-                    Direction = g.Key,
-                    DirectionName = g.Select(x => x.DirectionName).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)),
+                    Direction = g.Select(x => x.Direction).FirstOrDefault(d => !string.IsNullOrWhiteSpace(d)) ?? string.Empty,
+                    DirectionName = g.Key,
                     OrdersCount = g.Count(),
-                    SharePercentage = totalOrders > 0 ? Math.Round((double)g.Count() / totalOrders * 100.0, 1) : 0
+                    SharePercentage = Pct(g.Count(), trips)
                 })
                 .OrderByDescending(d => d.OrdersCount)
                 .Take(10)
                 .ToList();
 
-            return new OperationsKpisDto
-            {
-                TotalDispatchOrders = totalOrders,
-                RentalOrdersCount = rentalOrders,
-                ClientsServedCount = clientsServed,
-                BusesDeployedCount = busesDeployed,
-                DriversAssignedCount = drivers.Count,
-                CompletedOrdersCount = completed,
-                CompletionRatePercent = Math.Round(completionRate, 1),
-                TotalPlannedKm = Math.Round(plannedKm, 1),
-                TotalActualKm = Math.Round(actualKm, 1),
-                TotalDieselLiters = Math.Round(diesel, 1),
-                AverageOrdersPerDay = Math.Round(averageOrdersPerDay, 1),
-                TopDirections = topDirections
-            };
+            return dto;
         }
 
-        // A driver is identified by payroll number where the sheet gives one, and by name where it
-        // doesn't - counting both raw columns separately would double-count anyone whose number was
-        // left blank on some rows.
-        private static void AddDriver(HashSet<string> set, string? number, string? name)
-        {
-            if (!string.IsNullOrWhiteSpace(number)) { set.Add(number.Trim()); return; }
-            if (!string.IsNullOrWhiteSpace(name)) set.Add(name.Trim());
-        }
+        private static bool IsStatus(string? value, string status) =>
+            string.Equals((value ?? "").Trim(), status, StringComparison.OrdinalIgnoreCase);
+
+        private static int DistinctCount(IEnumerable<string?> values) =>
+            values.Where(v => !string.IsNullOrWhiteSpace(v))
+                  .Select(v => v!.Trim())
+                  .Distinct(StringComparer.OrdinalIgnoreCase)
+                  .Count();
 
         #endregion
 
@@ -156,8 +211,6 @@ namespace NewFeature.Services
         public async Task<CrudResult<OperationsDispatchRecordDto>> CreateDispatchRecordAsync(OperationsDispatchRecordDto dto)
         {
             var errors = Validate(dto);
-            if (errors.Count == 0 && await KeyTakenAsync(dto, excludeId: null))
-                errors.Add("rentOrder", DuplicateKeyMessage);
             if (errors.Count > 0) return CrudResult<OperationsDispatchRecordDto>.Invalid(errors);
 
             var record = new OperationsDispatchRecord();
@@ -173,8 +226,6 @@ namespace NewFeature.Services
             if (record == null) return CrudResult<OperationsDispatchRecordDto>.Missing();
 
             var errors = Validate(dto);
-            if (errors.Count == 0 && await KeyTakenAsync(dto, excludeId: id))
-                errors.Add("rentOrder", DuplicateKeyMessage);
             if (errors.Count > 0) return CrudResult<OperationsDispatchRecordDto>.Invalid(errors);
 
             Apply(dto, record);
@@ -191,42 +242,23 @@ namespace NewFeature.Services
             return true;
         }
 
-        private const string DuplicateKeyMessage =
-            "يوجد أمر تشغيل مسجل بنفس الخط وأمر الإيجار ورقم الحافلة وتاريخ التنفيذ.";
-
-        private Task<bool> KeyTakenAsync(OperationsDispatchRecordDto dto, int? excludeId)
-        {
-            var day = dto.DeliveryDate.Date;
-            var direction = dto.Direction.Trim();
-            var rentOrder = dto.RentOrder.Trim();
-            var bus = dto.BusNumber.Trim();
-            return _context.OperationsDispatchRecords.AnyAsync(r =>
-                r.DeliveryDate == day && r.Direction == direction && r.RentOrder == rentOrder && r.BusNumber == bus &&
-                (excludeId == null || r.Id != excludeId));
-        }
-
         // The single rule set for a dispatch line. The Excel import runs every row through it and
         // the page's add/edit form does the same, so both entry paths accept exactly the same data.
         // Field names are the DTO's camelCase property names, which is what the page's form uses.
+        // Only what makes a row a trip at all is mandatory: AX exports real trips with no customer
+        // name, no driver name or no direction code, and Rawahel counts every one of them.
         private static List<FieldErrorDto> Validate(OperationsDispatchRecordDto dto)
         {
             var errors = new List<FieldErrorDto>();
 
-            if (string.IsNullOrWhiteSpace(dto.Direction)) errors.Add("direction", "كود الخط (Direction) مطلوب.");
             if (string.IsNullOrWhiteSpace(dto.RentOrder)) errors.Add("rentOrder", "أمر الإيجار (Rent Order) مطلوب.");
-            if (string.IsNullOrWhiteSpace(dto.CustomerName)) errors.Add("customerName", "اسم العميل مطلوب.");
             if (string.IsNullOrWhiteSpace(dto.BusNumber)) errors.Add("busNumber", "رقم الحافلة مطلوب.");
             if (dto.DeliveryDate == default)
                 errors.Add("deliveryDate", "تاريخ التنفيذ (DELV. Date) غير مقروء. استخدم الصيغة يوم/شهر/سنة.");
-            if (string.IsNullOrWhiteSpace(dto.DriverName)) errors.Add("driverName", "اسم السائق مطلوب.");
-            if (string.IsNullOrWhiteSpace(dto.Completion)) errors.Add("completion", "حالة التنفيذ (Completeion) مطلوبة.");
+            if (string.IsNullOrWhiteSpace(dto.Completion)) errors.Add("completion", "حالة التنفيذ (Completion) مطلوبة.");
 
             if (dto.PlannedKm is < 0) errors.Add("plannedKm", "الكيلومترات المخططة لا يمكن أن تكون بالسالب.");
-            if (dto.ActualKm is < 0) errors.Add("actualKm", "الكيلومترات الفعلية لا يمكن أن تكون بالسالب.");
             if (dto.DieselLiters is < 0) errors.Add("dieselLiters", "الديزل لا يمكن أن يكون بالسالب.");
-
-            if (dto.PlannedStart.HasValue && dto.PlannedEnd.HasValue && dto.PlannedEnd < dto.PlannedStart)
-                errors.Add("plannedEnd", "النهاية المخططة تسبق البداية المخططة.");
 
             return errors;
         }
@@ -253,6 +285,7 @@ namespace NewFeature.Services
             record.ActualKm = dto.ActualKm;
             record.PlannedKm = dto.PlannedKm;
             record.DieselLiters = dto.DieselLiters;
+            record.Amount = dto.Amount;
             record.Completion = Truncate(dto.Completion, 50);
             record.IsCompleted = IsCompletedStatus(dto.Completion);
         }
@@ -280,36 +313,37 @@ namespace NewFeature.Services
             ActualKm = r.ActualKm,
             PlannedKm = r.PlannedKm,
             DieselLiters = r.DieselLiters,
+            Amount = r.Amount,
             Completion = r.Completion
         };
         #endregion
 
-        #region Bulk Upload (the approved Operations dispatch template)
+        #region Bulk Upload (AX Operation Report)
         // Excel column each DTO field is reported against when an import row is rejected.
         private static readonly Dictionary<string, string> ImportColumnFor = new()
         {
-            ["direction"] = "Direction", ["rentOrder"] = "Rent Order", ["customerName"] = "Name",
-            ["busNumber"] = "Bus number", ["deliveryDate"] = "DELV. Date", ["driverName"] = "Driver Name",
-            ["completion"] = "Completeion", ["plannedKm"] = "PlannedKM", ["actualKm"] = "ActualKM",
-            ["dieselLiters"] = "Desiel", ["plannedEnd"] = "PlannedEnd"
+            ["rentOrder"] = "Rent Order", ["busNumber"] = "Bus number", ["deliveryDate"] = "DELV. Date",
+            ["completion"] = "Completion", ["plannedKm"] = "PlannedKM", ["dieselLiters"] = "Diesel"
         };
 
-        // One row per bus assigned to a rental order on a day. Direction + rental order + bus +
-        // execution date is what identifies a line, so re-uploading a corrected month updates the
-        // same rows instead of appending a second copy of them.
+        // Every row of the file is a trip, and AX repeats the same rental order + bus + direction on
+        // one day, so rows cannot be matched one by one. Instead an upload replaces the period it
+        // covers: every stored trip from the file's first date to its last is deleted and the file's
+        // rows take their place, in one transaction. Re-uploading a month (or the full KPI package)
+        // therefore never duplicates anything.
         public async Task<ExcelImportResultDto> BulkUploadDispatchLogAsync(System.IO.Stream excelStream)
         {
-            // Keyed once up front: a month's export is ~10,000 lines, and scanning the whole table
-            // for every one of them made a full-month upload crawl.
-            var existing = new Dictionary<string, OperationsDispatchRecord>(StringComparer.OrdinalIgnoreCase);
-            foreach (var r in await _context.OperationsDispatchRecords.ToListAsync())
-                existing.TryAdd(DispatchKey(r.DeliveryDate, r.RentOrder, r.BusNumber, r.Direction), r);
-            var seenInThisFile = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            DateTime? firstDay = null, lastDay = null;
+            int replaced = 0;
+
+            // A full KPI package is ~276,000 trips: change detection on every Add would dominate.
+            _context.ChangeTracker.AutoDetectChangesEnabled = false;
+            _context.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
 
             var result = await ExcelImportEngine.RunAsync(
                 excelStream,
                 DepartmentTemplates.Operations,
-                async row =>
+                row =>
                 {
                     var dto = new OperationsDispatchRecordDto
                     {
@@ -333,57 +367,55 @@ namespace NewFeature.Services
                         ActualKm = (double?)row.GetDecimal(DepartmentTemplates.OperationsActualKm),
                         PlannedKm = (double?)row.GetDecimal(DepartmentTemplates.OperationsPlannedKm),
                         DieselLiters = (double?)row.GetDecimal(DepartmentTemplates.OperationsDiesel),
+                        Amount = row.GetDecimal(DepartmentTemplates.OperationsAmount),
                         Completion = row.GetString(DepartmentTemplates.OperationsCompletion)
                     };
 
                     var errors = Validate(dto);
                     if (errors.Count > 0)
-                        return ExcelRowOutcomeResult.Skipped(errors.Joined(), ImportColumnFor.GetValueOrDefault(errors[0].Field));
+                        return System.Threading.Tasks.Task.FromResult(
+                            ExcelRowOutcomeResult.Skipped(errors.Joined(), ImportColumnFor.GetValueOrDefault(errors[0].Field)));
 
-                    var direction = Truncate(dto.Direction, 50);
-                    var rentOrder = Truncate(dto.RentOrder, 50);
-                    var busNumber = Truncate(dto.BusNumber, 50);
-                    var day = dto.DeliveryDate.Date;
-
-                    // The same dispatch line appearing twice inside one uploaded file is a data
-                    // entry mistake, and is reported rather than silently collapsed - otherwise a
-                    // duplicated row would look imported while quietly overwriting its twin.
-                    var key = DispatchKey(day, rentOrder, busNumber, direction);
-                    if (!seenInThisFile.Add(key))
-                        return ExcelRowOutcomeResult.Skipped(
-                            "هذا الصف مكرر داخل نفس الملف (نفس الخط وأمر الإيجار والحافلة والتاريخ).", "Rent Order");
-
-                    existing.TryGetValue(key, out var record);
-
-                    bool isNew = record == null;
-                    record ??= new OperationsDispatchRecord();
+                    var record = new OperationsDispatchRecord();
                     Apply(dto, record);
+                    _context.OperationsDispatchRecords.Add(record);
 
-                    if (isNew)
-                    {
-                        _context.OperationsDispatchRecords.Add(record);
-                        existing[key] = record;
-                        await System.Threading.Tasks.Task.CompletedTask;
-                        return ExcelRowOutcomeResult.Inserted();
-                    }
+                    var day = record.DeliveryDate;
+                    if (firstDay == null || day < firstDay) firstDay = day;
+                    if (lastDay == null || day > lastDay) lastDay = day;
 
-                    return ExcelRowOutcomeResult.Updated();
+                    return System.Threading.Tasks.Task.FromResult(ExcelRowOutcomeResult.Inserted());
                 },
-                () => _context.SaveChangesAsync(),
+                async () =>
+                {
+                    if (firstDay == null || lastDay == null) return;
+                    var from = firstDay.Value;
+                    var to = lastDay.Value.AddDays(1);
+
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    replaced = await _context.OperationsDispatchRecords
+                        .Where(r => r.DeliveryDate >= from && r.DeliveryDate < to)
+                        .ExecuteDeleteAsync();
+                    _context.ChangeTracker.DetectChanges();
+                    await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+                },
                 _logger);
+
+            if (result.Success && firstDay != null)
+            {
+                result.Message += $" تم استبدال رحلات الفترة من {firstDay:dd/MM/yyyy} إلى {lastDay:dd/MM/yyyy}"
+                                  + (replaced > 0 ? $" ({replaced:N0} رحلة كانت مسجلة سابقاً)." : ".");
+            }
 
             return result;
         }
 
-        private static string DispatchKey(DateTime day, string rentOrder, string busNumber, string direction) =>
-            $"{day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}|{rentOrder.Trim()}|{busNumber.Trim()}|{direction.Trim()}";
-
-        // The Completeion column is free text in practice ("Completed", "مكتمل", "Cancelled",
-        // "ملغي"), so it is stored verbatim and only the completed/not-completed decision is
-        // normalised here, where the completion-rate KPI depends on it.
+        // The Completion column is free text in practice ("Completed", "مكتمل", "Canceled"), so it
+        // is stored verbatim and only the completed/not-completed decision is normalised here.
         private static bool IsCompletedStatus(string raw)
         {
-            var value = raw.Trim();
+            var value = (raw ?? "").Trim();
             if (value.IndexOf("complete", StringComparison.OrdinalIgnoreCase) >= 0) return true;
             if (value.IndexOf("closed", StringComparison.OrdinalIgnoreCase) >= 0) return true;
             if (value.IndexOf("done", StringComparison.OrdinalIgnoreCase) >= 0) return true;
@@ -391,9 +423,9 @@ namespace NewFeature.Services
             return false;
         }
 
-        private static string Truncate(string value, int maxLength)
+        private static string Truncate(string? value, int maxLength)
         {
-            var trimmed = value.Trim();
+            var trimmed = (value ?? string.Empty).Trim();
             return trimmed.Length <= maxLength ? trimmed : trimmed.Substring(0, maxLength);
         }
 

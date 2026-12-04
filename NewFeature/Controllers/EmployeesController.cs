@@ -35,10 +35,11 @@ namespace NewFeature.Controllers
             return Ok(employee);
         }
 
+        // ?asOf=2026-12-01 measures tenure and age at a roster's own snapshot date; default today.
         [HttpGet("kpis")]
-        public async Task<ActionResult<HrKpisDto>> GetKpis()
+        public async Task<ActionResult<HrKpisDto>> GetKpis([FromQuery] System.DateTime? asOf = null)
         {
-            var kpis = await _employeeService.GetHrKpisAsync();
+            var kpis = await _employeeService.GetHrKpisAsync(asOf);
             return Ok(kpis);
         }
 
@@ -142,7 +143,41 @@ namespace NewFeature.Controllers
         }
         #endregion
 
-        // Bulk upload of the approved single-sheet HR employee roster template.
+        // The downloadable roster template, generated from the definition the importer validates
+        // against: the AX "current employees" columns, so an AX export uploads as it is.
+        [HttpGet("template")]
+        public IActionResult DownloadTemplate()
+        {
+            var bytes = NewFeature.Services.ExcelImport.ExcelTemplateWriter.Build(
+                "نموذج كشف الموظفين - الموارد البشرية",
+                new[]
+                {
+                    new NewFeature.Services.ExcelImport.ExcelTemplateSheetSpec
+                    {
+                        Definition = NewFeature.Services.ExcelImport.DepartmentTemplates.Hr,
+                        SheetName = "Data"
+                    }
+                },
+                new[]
+                {
+                    "• عدد الموظفين، الموظفون السعوديون ونسبة السعودة، السائقون ونسبتهم، عدد الجنسيات",
+                    "• متوسط مدة الخدمة، المنضمون آخر 12 شهر، خدمة 10 سنوات فأكثر، متوسط العمر، أقل من 30، 50 فأكثر",
+                    "• عدد الإدارات، حملة البكالوريوس فأعلى، إجمالي الرواتب ومتوسطها، عدد من تم تقييمهم ونسبتهم",
+                    "• توزيع الجنسية، مجموعات الموظفين، الفئات العمرية، وجدول الإدارات",
+                    "",
+                    "ملاحظات:",
+                    "- هذا هو تقرير الموظفين الحاليين من AX كما هو؛ يمكن رفع ملف حزمة المؤشرات مباشرة وسيُقرأ منه تبويب Data.",
+                    "- الكشف لقطة لكل من على رأس العمل: يُحدَّث الموظف حسب رقم الموظف، ومن لا يظهر في الكشف الجديد يُعتبر خارج الخدمة.",
+                    "- السعودي = الجنسية سعودي، والسائق = مجموعة الموظف OPDRIV، والموظف الحالي = الحالة Working.",
+                    "- الأعمدة الإلزامية: Arabic Name و Department و Work start date فقط."
+                });
+
+            return File(bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "HR_Template.xlsx");
+        }
+
+        // Bulk upload of the AX employee roster (or the older hand-filled HR template).
         [HttpPost("bulk-upload")]
         public async Task<IActionResult> BulkUpload(Microsoft.AspNetCore.Http.IFormFile file)
         {

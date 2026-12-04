@@ -188,10 +188,11 @@ namespace NewFeature.Services.Repositories
             modelBuilder.Entity<MaintenanceWorkOrder>()
                 .HasIndex(o => o.WorkOrderNumber);
 
-            // One dispatch line per direction + rental order + bus + execution date.
+            // Not unique: AX's Operation Report legitimately repeats the same direction + rental order
+            // + bus on one day. Leading with the date serves the upload's "replace this period"
+            // delete and the index page's date filter.
             modelBuilder.Entity<OperationsDispatchRecord>()
-                .HasIndex(r => new { r.DeliveryDate, r.RentOrder, r.BusNumber, r.Direction })
-                .IsUnique();
+                .HasIndex(r => new { r.DeliveryDate, r.RentOrder, r.BusNumber, r.Direction });
 
             modelBuilder.Entity<FinanceBudget>()
                 .Property(fb => fb.AllocatedAmount)

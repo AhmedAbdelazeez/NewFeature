@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace NewFeature.Models
@@ -31,8 +32,16 @@ namespace NewFeature.Models
         [Required(ErrorMessage = "Salary is required")]
         public decimal Salary { get; set; }
 
-        [Required(ErrorMessage = "Rating is required")]
-        public int Rating { get; set; }
+        [Range(1, 5, ErrorMessage = "Rating must be between 1 and 5")]
+        public int? Rating { get; set; }
+
+        // AX roster fields (optional)
+        public string? EmployeeCode { get; set; }
+        public DateTime? BirthDate { get; set; }
+        public string? EmployeeGroup { get; set; }
+        public string? Nationality { get; set; }
+        public string? Qualification { get; set; }
+        public string? EmploymentStatus { get; set; }
 
         public bool IsSaudi { get; set; }
         public bool IsActive { get; set; } = true;
@@ -68,35 +77,62 @@ namespace NewFeature.Models
         public string Notes { get; set; } = string.Empty;
     }
 
+    // The eighteen indicators of Rawahel's "HR: current employees" workbook (AX roster snapshot),
+    // in its three rows of six, plus the detail tables behind its charts. Every figure counts only
+    // employees on the payroll (IsActive, AX status "Working") and ages/tenures are measured at AsOf.
     public class HrKpisDto
     {
-        public double SaudizationRateActual { get; set; }
-        public double SaudizationRateTarget { get; set; }
+        public bool HasData { get; set; }
+        public DateTime AsOf { get; set; }
 
-        public double RetentionRateActual { get; set; }
-        public double RetentionRateTarget { get; set; }
+        // Row 1
+        public int Headcount { get; set; }
+        public int SaudiCount { get; set; }
+        public double SaudizationPercent { get; set; }
+        public int DriversCount { get; set; }
+        public double DriversSharePercent { get; set; }
+        public int NationalitiesCount { get; set; }
 
-        public double AvgRatingActual { get; set; }
-        public double AvgRatingTarget { get; set; }
+        // Row 2
+        public double AvgTenureYears { get; set; }
+        public int JoinedLast12Months { get; set; }
+        public int TenPlusYearsCount { get; set; }
+        public double AvgAgeYears { get; set; }
+        public int Under30Count { get; set; }
+        public int Age50PlusCount { get; set; }
 
-        public double AvgEvaluationActual { get; set; }
-        public double AvgEvaluationTarget { get; set; }
+        // Row 3
+        public int DepartmentsCount { get; set; }
+        public int BachelorOrHigherCount { get; set; }
+        public decimal Payroll { get; set; }
+        public decimal AvgSalary { get; set; }
+        public int RatedCount { get; set; }
+        public double RatingCoveragePercent { get; set; }
 
-        public int TotalEmployeesActual { get; set; }
-        public int TotalEmployeesTarget { get; set; }
+        // On file but no longer working (left, or missing from the latest uploaded roster).
+        public int InactiveCount { get; set; }
 
-        public decimal AvgSalaryActual { get; set; }
-        public decimal AvgSalaryTarget { get; set; }
+        // Details
+        public List<HrCountItemDto> NationalitySplit { get; set; } = new();
+        public List<HrCountItemDto> EmployeeGroups { get; set; } = new();
+        public List<HrCountItemDto> AgeBands { get; set; } = new();
+        public List<HrCountItemDto> TopNationalities { get; set; } = new();
+        public List<HrDepartmentRowDto> Departments { get; set; } = new();
+    }
 
-        public double AvgTasksPerEmployeeActual { get; set; }
-        public double AvgTasksPerEmployeeTarget { get; set; }
+    public class HrCountItemDto
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public double SharePercentage { get; set; }
+    }
 
-        // ─── Employee Retention Rate (نسبة بقاء الموظفين) breakdown ───
-        // RetentionRateActual above is the headline figure. These three expose the cohort behind
-        // it so the dashboard can show what the percentage is actually measured over.
-        public int ActiveEmployeesActual { get; set; }
-        public int LeaversCountActual { get; set; }
-        public double TurnoverRateActual { get; set; }
-        public double TurnoverRateTarget { get; set; } = 10.0;
+    public class HrDepartmentRowDto
+    {
+        public string Department { get; set; } = string.Empty;
+        public int Headcount { get; set; }
+        public int SaudiCount { get; set; }
+        public double SaudizationPercent { get; set; }
+        public decimal Payroll { get; set; }
     }
 }

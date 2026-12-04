@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NewFeature.Models;
@@ -27,7 +28,7 @@ namespace NewFeature.Services
         Task<bool> DeleteEvaluationAsync(int id);
 
         // HR KPIs
-        Task<HrKpisDto> GetHrKpisAsync();
+        Task<HrKpisDto> GetHrKpisAsync(DateTime? asOf = null);
 
         // Bulk upload of the approved single-sheet employee roster (see DepartmentTemplates.Hr).
         // The stream must already be a readable .xlsx stream - see ExcelCompatibility.EnsureXlsxStream.

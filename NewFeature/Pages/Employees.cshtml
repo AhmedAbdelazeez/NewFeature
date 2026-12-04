@@ -8,10 +8,10 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="glow-text"><i class="bi bi-people me-2"></i> <span data-i18n="employees-title">إدارة الموارد البشرية</span></h1>
-            <p class="text-muted mb-0" data-i18n="employees-subtitle">إدارة شؤون الموظفين، تقييم الأداء، وتوزيع المهام والأدوار الأمنية</p>
+            <p class="text-muted mb-0" data-i18n="employees-subtitle">كشف الموظفين الحاليين من AX: الرفع يحدّث الموظفين حسب رقم الموظف، ومن لا يظهر في الكشف الجديد يُعتبر خارج الخدمة</p>
         </div>
         <div class="d-flex align-items-center">
-            <a class="btn btn-outline-secondary btn-sm me-2" href="/templates/HR_Template.xlsx" download title="نموذج كشف الموظفين">
+            <a class="btn btn-outline-secondary btn-sm me-2" href="/api/employees/template" download title="نموذج كشف الموظفين (تقرير الموظفين من AX)">
                 <i class="bi bi-download"></i> <span>تحميل النموذج</span>
             </a>
             <input type="file" id="bulkUploadHrFile" class="d-none" accept=".xlsx,.xls" onchange="handleBulkUpload(event, '/api/employees/bulk-upload')">
@@ -86,9 +86,11 @@
                     <table class="table table-glass text-white align-middle" id="employeesTable">
                         <thead>
                             <tr>
+                                <th>رقم الموظف</th>
                                 <th data-i18n="employees-th-name">Name</th>
                                 <th data-i18n="employees-th-phone">Phone Number</th>
                                 <th data-i18n="employees-th-role">Role / Position</th>
+                                <th>المجموعة</th>
                                 <th data-i18n="employees-th-dept">Department</th>
                                 <th data-i18n="employees-th-joindate">Join Date</th>
                                 <th data-i18n="employees-th-salary">Salary (SAR)</th>
@@ -101,7 +103,7 @@
                         </thead>
                         <tbody id="employeesList">
                             <tr>
-                                <td colspan="11" class="text-center py-4 text-muted"><i class="bi bi-arrow-repeat spin me-2"></i> Loading employees...</td>
+                                <td colspan="12" class="text-center py-4 text-muted"><i class="bi bi-arrow-repeat spin me-2"></i> Loading employees...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -201,6 +203,36 @@
                     </div>
 
                     <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="empCode" class="form-label">رقم الموظف (AX)</label>
+                            <input type="text" id="empCode" maxlength="30" class="form-control form-control-glass">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="empGroup" class="form-label">مجموعة الموظف</label>
+                            <input type="text" id="empGroup" maxlength="50" class="form-control form-control-glass" placeholder="OPDRIV, OPSERV, ADMIN ...">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="empNationality" class="form-label">الجنسية</label>
+                            <input type="text" id="empNationality" maxlength="60" class="form-control form-control-glass" placeholder="سعودي">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="empBirthDate" class="form-label">تاريخ الميلاد</label>
+                            <input type="date" id="empBirthDate" class="form-control form-control-glass">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="empQualification" class="form-label">المؤهل</label>
+                            <input type="text" id="empQualification" maxlength="60" class="form-control form-control-glass">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="empStatus" class="form-label">الحالة في AX</label>
+                            <input type="text" id="empStatus" maxlength="50" class="form-control form-control-glass" placeholder="Working">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="empPhoneNumber" class="form-label" data-i18n="employees-lbl-phone">Phone Number</label>
                             <input type="text" id="empPhoneNumber" class="form-control form-control-glass" required>
@@ -225,7 +257,7 @@
                     </div>
 
                     <div class="row mb-3">
-                        <input type="hidden" id="empRating" value="5">
+                        <input type="hidden" id="empRating" value="">
                         <div class="col-md-6">
                             <label for="empSalary" class="form-label" data-i18n="employees-lbl-salary">Salary (SAR)</label>
                             <input type="number" step="0.01" id="empSalary" class="form-control form-control-glass" required>
@@ -379,7 +411,7 @@
         async function loadEmployees() {
             const listContainer = document.getElementById("employeesList");
             const isAr = document.documentElement.lang === 'ar';
-            listContainer.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-muted"><i class="bi bi-arrow-repeat spin me-2"></i> Loading employees...</td></tr>`;
+            listContainer.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted"><i class="bi bi-arrow-repeat spin me-2"></i> Loading employees...</td></tr>`;
 
             let url = `/api/employees/paged?page=${employeesCurrentPage}&pageSize=${employeesPageSize}`;
             if (employeesSearchTerm) url += `&search=${encodeURIComponent(employeesSearchTerm)}`;
@@ -490,6 +522,10 @@
         }
 
         // ───────── Render UI ─────────
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
         function renderEmployees(list) {
             const listContainer = document.getElementById("employeesList");
             const isAr = document.documentElement.lang === 'ar' || document.documentElement.getAttribute('lang') === 'ar';
@@ -507,16 +543,18 @@
                     : `<span class="badge badge-glow-danger">${isAr ? 'غير نشط' : 'Inactive'}</span>`;
                 
                 const saudiBadge = e.isSaudi
-                    ? `<span class="badge badge-glow-success">${isAr ? 'سعودي 🇸🇦' : 'Saudi 🇸🇦'}</span>`
-                    : `<span class="badge badge-glow-info">${isAr ? 'مقيم' : 'Resident'}</span>`;
+                    ? `<span class="badge badge-glow-success">${esc(e.nationality) || (isAr ? 'سعودي' : 'Saudi')} 🇸🇦</span>`
+                    : `<span class="badge badge-glow-info">${esc(e.nationality) || (isAr ? 'مقيم' : 'Resident')}</span>`;
 
-                const ratingStars = '⭐'.repeat(e.rating) + '☆'.repeat(5 - e.rating);
+                const ratingStars = e.rating ? '⭐'.repeat(e.rating) + '☆'.repeat(5 - e.rating) : '<span class="text-muted">—</span>';
 
                 listContainer.innerHTML += `
                     <tr>
-                        <td><strong>${isAr ? e.fullNameAr : e.fullNameEn}</strong></td>
+                        <td class="font-mono text-muted" style="font-size:11px;">${esc(e.employeeCode) || '—'}</td>
+                        <td><strong>${esc(isAr ? e.fullNameAr : e.fullNameEn)}</strong></td>
                         <td class="font-mono text-muted" style="font-size:11px;">${e.phoneNumber}</td>
-                        <td class="font-semibold">${e.role}</td>
+                        <td class="font-semibold">${esc(e.role)}</td>
+                        <td class="font-mono" style="font-size:11px;">${esc(e.employeeGroup) || '—'}</td>
                         <td>${isAr ? e.departmentNameAr : e.departmentNameEn}</td>
                         <td class="font-mono text-muted" style="font-size:11px;">${joinDateStr}</td>
                         <td class="text-neon font-bold font-mono">${e.salary.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
@@ -598,7 +636,13 @@
                     document.getElementById("empDepartmentId").value = e.departmentId;
                     document.getElementById("empJoinDate").value = e.joinDate.split('T')[0];
                     document.getElementById("empSalary").value = e.salary;
-                    document.getElementById("empRating").value = e.rating;
+                    document.getElementById("empRating").value = e.rating ?? '';
+                    document.getElementById("empCode").value = e.employeeCode || '';
+                    document.getElementById("empGroup").value = e.employeeGroup || '';
+                    document.getElementById("empNationality").value = e.nationality || '';
+                    document.getElementById("empBirthDate").value = e.birthDate ? e.birthDate.split('T')[0] : '';
+                    document.getElementById("empQualification").value = e.qualification || '';
+                    document.getElementById("empStatus").value = e.employmentStatus || '';
                     document.getElementById("empUserId").value = e.userId || '';
                     document.getElementById("empIsSaudi").checked = e.isSaudi;
                     document.getElementById("empIsActive").checked = e.isActive;
@@ -668,7 +712,13 @@
                 departmentId: parseInt(document.getElementById("empDepartmentId").value),
                 joinDate: document.getElementById("empJoinDate").value,
                 salary: parseFloat(document.getElementById("empSalary").value),
-                rating: parseInt(document.getElementById("empRating").value),
+                rating: parseInt(document.getElementById("empRating").value) || null,
+                employeeCode: document.getElementById("empCode").value.trim() || null,
+                employeeGroup: document.getElementById("empGroup").value.trim() || null,
+                nationality: document.getElementById("empNationality").value.trim() || null,
+                birthDate: document.getElementById("empBirthDate").value || null,
+                qualification: document.getElementById("empQualification").value.trim() || null,
+                employmentStatus: document.getElementById("empStatus").value.trim() || null,
                 userId: document.getElementById("empUserId").value || null,
                 isSaudi: document.getElementById("empIsSaudi").checked,
                 isActive: document.getElementById("empIsActive").checked

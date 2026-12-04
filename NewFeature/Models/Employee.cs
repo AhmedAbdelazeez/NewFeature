@@ -35,9 +35,10 @@ namespace NewFeature.Models
         [Range(0.01, double.MaxValue, ErrorMessage = "Salary must be greater than zero")]
         public decimal Salary { get; set; }
 
-        [Required(ErrorMessage = "Rating is required")]
+        // Optional: AX exports leave it blank until the yearly review, and the dashboard reports
+        // how many employees have been rated rather than inventing a default score.
         [Range(1, 5, ErrorMessage = "Rating must be between 1 and 5")]
-        public int Rating { get; set; }
+        public int? Rating { get; set; }
 
         [Required]
         public bool IsSaudi { get; set; }
@@ -46,6 +47,29 @@ namespace NewFeature.Models
         public bool IsActive { get; set; } = true;
 
         public string? UserId { get; set; }
+
+        // ─── Fields of the AX employee roster (all optional, filled by the Excel upload) ───
+        // Employee number in AX (column "Employee"); the key a re-uploaded roster matches on.
+        [StringLength(30)]
+        public string? EmployeeCode { get; set; }
+
+        [DataType(DataType.Date)]
+        public DateTime? BirthDate { get; set; }
+
+        // AX employee group, e.g. OPDRIV (drivers), OPSERV, OPADMIN, ADMIN.
+        [StringLength(50)]
+        public string? EmployeeGroup { get; set; }
+
+        // Nationality as written in AX (سعودي, مصري ...); IsSaudi is derived from it.
+        [StringLength(60)]
+        public string? Nationality { get; set; }
+
+        [StringLength(60)]
+        public string? Qualification { get; set; }
+
+        // AX "Detailed status" (Working ...); IsActive is derived from it.
+        [StringLength(50)]
+        public string? EmploymentStatus { get; set; }
 
         // Navigation properties
         public Department? Department { get; set; }

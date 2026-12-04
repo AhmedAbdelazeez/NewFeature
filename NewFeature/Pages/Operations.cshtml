@@ -12,7 +12,7 @@
     var landing = new DepartmentUploadLanding
     {
         Title = "إدارة العمليات",
-        Subtitle = "رفع سجل أوامر التشغيل الشهري. المؤشرات المحسوبة منه تظهر في لوحة المؤشرات التنفيذية.",
+        Subtitle = "رفع تقرير التشغيل من AX (أو ملف حزمة المؤشرات كما هو). الرفع يستبدل رحلات الفترة التي يغطيها الملف، والمؤشرات تظهر في لوحة المؤشرات التنفيذية.",
         Icon = "bi-bus-front",
         TemplateUrl = "/api/operations/template",
         UploadUrl = "/api/operations/bulk-upload",
@@ -47,33 +47,35 @@
                     { key: 'busNumber', label: 'رقم الحافلة' },
                     { key: 'driverName', label: 'السائق' },
                     { key: 'plannedKm', label: 'كم مخطط', format: v => f.number(v, 0) },
-                    { key: 'actualKm', label: 'كم فعلي', format: v => f.number(v, 0) },
+                    { key: 'actualKm', label: 'عداد الحافلة', format: v => f.number(v, 0) },
                     { key: 'dieselLiters', label: 'ديزل', format: v => f.number(v, 0) },
+                    { key: 'amount', label: 'المبلغ', format: v => f.number(v, 2) },
                     { key: 'completion', label: 'الحالة' }
                 ],
                 fields: [
-                    { key: 'direction', label: 'Direction (كود الخط)', required: true, col: 4 },
+                    { key: 'direction', label: 'Direction (كود الخط)', col: 4 },
                     { key: 'directionName', label: 'Direction Name (اسم الخط)', col: 8 },
                     { key: 'rentOrder', label: 'Rent Order (أمر الإيجار)', required: true, col: 4 },
                     { key: 'customerAccount', label: 'Customer account (حساب العميل)', col: 4 },
-                    { key: 'customerName', label: 'Name (اسم العميل)', required: true, col: 4 },
+                    { key: 'customerName', label: 'Name (اسم العميل)', col: 4 },
                     { key: 'busType', label: 'Bus Type (نوع الحافلة)', col: 4 },
                     { key: 'busNumber', label: 'Bus number (رقم الحافلة)', required: true, col: 4 },
                     { key: 'deliveryDate', label: 'DELV. Date (تاريخ التنفيذ)', type: 'date', required: true, col: 4 },
                     { key: 'plannedStart', label: 'PlannedStart (بداية مخططة)', type: 'datetime', col: 6 },
                     { key: 'plannedEnd', label: 'PlannedEnd (نهاية مخططة)', type: 'datetime', col: 6 },
                     { key: 'driverNumber', label: 'Driver NO. (رقم السائق)', col: 4 },
-                    { key: 'driverName', label: 'Driver Name (اسم السائق)', required: true, col: 8 },
+                    { key: 'driverName', label: 'Driver Name (اسم السائق)', col: 8 },
                     { key: 'additionalDriverNumber', label: 'ADD. Driver (رقم السائق المساعد)', col: 4 },
                     { key: 'additionalDriverName', label: 'ADD. Driver Name (اسم السائق المساعد)', col: 8 },
                     { key: 'location', label: 'Location (الموقع)', col: 4 },
                     { key: 'fromLocation', label: 'From Location (من)', col: 4 },
                     { key: 'toLocation', label: 'To Location (إلى)', col: 4 },
                     { key: 'plannedKm', label: 'PlannedKM (كم مخطط)', type: 'number', col: 3 },
-                    { key: 'actualKm', label: 'ActualKM (كم فعلي)', type: 'number', col: 3 },
-                    { key: 'dieselLiters', label: 'Desiel (الديزل)', type: 'number', col: 3 },
-                    { key: 'completion', label: 'Completeion (حالة التنفيذ)', type: 'select', required: true, col: 3,
-                      options: [{ value: 'Completed', label: 'Completed - منفذ' }, { value: 'Cancelled', label: 'Cancelled - ملغي' }] }
+                    { key: 'actualKm', label: 'ActualKM (عداد الحافلة)', type: 'number', col: 3 },
+                    { key: 'dieselLiters', label: 'Diesel (الديزل)', type: 'number', col: 3 },
+                    { key: 'amount', label: 'Amount (مبلغ الرحلة)', type: 'number', col: 3 },
+                    { key: 'completion', label: 'Completion (حالة التنفيذ)', type: 'select', required: true, col: 3,
+                      options: [{ value: 'Completed', label: 'Completed - منفذة' }, { value: 'Started', label: 'Started - بدأت ولم تغلق' }, { value: 'Canceled', label: 'Canceled - ملغاة' }, { value: 'Canceled By Customer', label: 'Canceled By Customer - ألغاها العميل' }] }
                 ]
             });
         })();
