@@ -71,3 +71,97 @@ namespace NewFeature.Models
         public int BreakdownCount { get; set; }
     }
 }
+
+namespace NewFeature.Models
+{
+    // One AX parts line as the Maintenance page lists and edits it. Spend is the workbook's
+    // "Cost (SAR)": the AX cost value with its sign flipped.
+    public class MaintenancePartLineDto
+    {
+        public int Id { get; set; }
+        public string ObjectCode { get; set; } = string.Empty;
+        public string? ObjectName { get; set; }
+        public string? ObjectType { get; set; }
+        public string WorkOrder { get; set; } = string.Empty;
+        public System.DateTime Date { get; set; }
+        public decimal? ActualKm { get; set; }
+        public string? Category { get; set; }
+        public string? FaultType { get; set; }
+        public string? ItemNumber { get; set; }
+        public string? ItemName { get; set; }
+        public string? ItemName2 { get; set; }
+        public decimal Quantity { get; set; }
+        public string? ProductionPool { get; set; }
+        public string? JournalType { get; set; }
+        public string? ItemGroup { get; set; }
+        public decimal? CostValue { get; set; }
+        public string? UserId { get; set; }
+        public decimal? Spend { get; set; }
+    }
+
+    // Rawahel's "Maintenance: parts and materials" workbook: eighteen indicators in three rows of
+    // six, plus the detail tables behind its charts.
+    public class MaintenancePartsKpisDto
+    {
+        public bool HasData { get; set; }
+        public System.DateTime? FirstDate { get; set; }
+        public System.DateTime? LastDate { get; set; }
+
+        // Row 1: spend and work orders
+        public decimal TotalSpend { get; set; }
+        public int WorkOrders { get; set; }
+        public decimal SpendPerWorkOrder { get; set; }
+        public int PreviousYear { get; set; }
+        public decimal SpendPreviousYear { get; set; }
+        public int CurrentYear { get; set; }
+        public decimal SpendCurrentYear { get; set; }
+        public int ComparedThroughMonth { get; set; }
+        public double? ChangeVsSamePeriodPercent { get; set; }
+
+        // Row 2: spend by maintenance category
+        public double EmergencySharePercent { get; set; }
+        public double PeriodicSharePercent { get; set; }
+        public decimal AccidentRepairs { get; set; }
+        public decimal Tyres { get; set; }
+        public decimal Batteries { get; set; }
+        public decimal Renewal { get; set; }
+
+        // Row 3: buses and lines
+        public int BusesServiced { get; set; }
+        public decimal SpendPerBus { get; set; }
+        public int ItemLines { get; set; }
+        public decimal ReturnedToWarehouse { get; set; }
+        public int LinesWithoutCost { get; set; }
+        public int DistinctItems { get; set; }
+
+        public List<MaintenanceSpendItemDto> Categories { get; set; } = new();
+        public List<MaintenanceSpendItemDto> VehicleSystems { get; set; } = new();
+        public List<MaintenanceSpendItemDto> ItemGroups { get; set; } = new();
+        public List<MaintenanceMonthDto> Months { get; set; } = new();
+        public List<MaintenanceBusSpendDto> TopBuses { get; set; } = new();
+    }
+
+    public class MaintenanceSpendItemDto
+    {
+        public string Label { get; set; } = string.Empty;
+        public decimal Spend { get; set; }
+        public double SharePercent { get; set; }
+    }
+
+    public class MaintenanceMonthDto
+    {
+        public int Year { get; set; }
+        public int Month { get; set; }
+        public decimal Spend { get; set; }
+        public int WorkOrders { get; set; }
+        public int Lines { get; set; }
+    }
+
+    public class MaintenanceBusSpendDto
+    {
+        public string Bus { get; set; } = string.Empty;
+        public string? BusType { get; set; }
+        public decimal Spend { get; set; }
+        public int WorkOrders { get; set; }
+    }
+}

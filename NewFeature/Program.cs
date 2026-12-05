@@ -67,6 +67,7 @@ builder.Services.AddScoped<IOperationsService, OperationsService>();
 builder.Services.AddScoped<IMohuStandardsService, MohuStandardsService>();
 builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<IWarehouseService, WarehouseService>();
+builder.Services.AddScoped<IMaintenancePartsService, MaintenancePartsService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
 builder.Services.AddRazorPages();
 builder.Services.AddControllers();

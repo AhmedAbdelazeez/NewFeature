@@ -258,6 +258,74 @@ namespace NewFeature.Services.ExcelImport
             }
         };
 
+        // ─────────── Maintenance: AX project item journal (parts and materials) ───────────
+        // The "Data" sheet of Rawahel's Maintenance KPI package, read as-is. Its last four columns
+        // (Cost (SAR), Month, Movement, New work order) are formulas over the others, so the
+        // importer recomputes them instead of reading them.
+        public const string PartsObject = "objectCode";
+        public const string PartsObjectName = "objectName";
+        public const string PartsObjectType = "objectType";
+        public const string PartsWorkOrder = "workOrder";
+        public const string PartsDate = "date";
+        public const string PartsActualKm = "actualKm";
+        public const string PartsCategory = "category";
+        public const string PartsFaultType = "faultType";
+        public const string PartsItemNumber = "itemNumber";
+        public const string PartsItemName = "itemName";
+        public const string PartsItemName2 = "itemName2";
+        public const string PartsQuantity = "quantity";
+        public const string PartsProductionPool = "productionPool";
+        public const string PartsJournalType = "journalType";
+        public const string PartsItemGroup = "itemGroup";
+        public const string PartsCostValue = "costValue";
+        public const string PartsUserId = "userId";
+
+        public static ExcelTemplateDefinition MaintenanceParts { get; } = new()
+        {
+            TemplateName = "قطع الغيار والمواد لأوامر العمل من AX",
+            SheetNameAliases = new[] { "Data", "Parts", "Journal" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = PartsWorkOrder,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                new() { Key = PartsObject, DisplayName = "Object (رقم الحافلة / الأصل)", Required = true,
+                        HeaderAliases = new[] { "Object", "رقم الأصل" } },
+                new() { Key = PartsObjectName, DisplayName = "objectName (اسم الأصل)",
+                        HeaderAliases = new[] { "objectName", "Object name", "اسم الأصل" } },
+                new() { Key = PartsObjectType, DisplayName = "ObjectType (نوع الأصل)",
+                        HeaderAliases = new[] { "ObjectType", "Object type", "نوع الأصل" } },
+                new() { Key = PartsWorkOrder, DisplayName = "Work order (أمر العمل)", Required = true,
+                        HeaderAliases = new[] { "Work order", "أمر العمل" } },
+                new() { Key = PartsDate, DisplayName = "Date (التاريخ)", Required = true,
+                        HeaderAliases = new[] { "Date", "التاريخ" } },
+                new() { Key = PartsActualKm, DisplayName = "ActualKM (العداد)",
+                        HeaderAliases = new[] { "ActualKM", "Actual KM", "العداد" } },
+                new() { Key = PartsCategory, DisplayName = "Category (فئة الصيانة)",
+                        HeaderAliases = new[] { "Category", "فئة الصيانة" } },
+                new() { Key = PartsFaultType, DisplayName = "Fault type (نوع العطل)",
+                        HeaderAliases = new[] { "Fault type", "نوع العطل" } },
+                new() { Key = PartsItemNumber, DisplayName = "Item number (رقم الصنف)",
+                        HeaderAliases = new[] { "Item number", "رقم الصنف" } },
+                new() { Key = PartsItemName, DisplayName = "Item name (اسم الصنف)",
+                        HeaderAliases = new[] { "Item name", "اسم الصنف" } },
+                new() { Key = PartsItemName2, DisplayName = "Item name2 (اسم الصنف 2)",
+                        HeaderAliases = new[] { "Item name2", "اسم الصنف 2" } },
+                new() { Key = PartsQuantity, DisplayName = "Quantity (الكمية)",
+                        HeaderAliases = new[] { "Quantity", "الكمية" } },
+                new() { Key = PartsProductionPool, DisplayName = "Production pool (نظام المركبة)",
+                        HeaderAliases = new[] { "Production pool", "نظام المركبة" } },
+                new() { Key = PartsJournalType, DisplayName = "Journal type (نوع اليومية)",
+                        HeaderAliases = new[] { "Journal type", "نوع اليومية" } },
+                new() { Key = PartsItemGroup, DisplayName = "Item group (مجموعة الصنف)",
+                        HeaderAliases = new[] { "Item group", "مجموعة الصنف" } },
+                new() { Key = PartsCostValue, DisplayName = "Cost Value (قيمة التكلفة في AX)", Required = true,
+                        HeaderAliases = new[] { "Cost Value", "قيمة التكلفة" } },
+                new() { Key = PartsUserId, DisplayName = "User ID (المستخدم)",
+                        HeaderAliases = new[] { "User ID", "المستخدم" } }
+            }
+        };
+
         // ─────────── Finance: two templates, the account tree and the monthly figures ───────────
         // The chart of accounts (COA) is reference data that changes a few times a year; the trial
         // balance arrives every month. They are uploaded as two separate files for exactly that

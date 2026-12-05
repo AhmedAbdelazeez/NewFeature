@@ -73,6 +73,9 @@ namespace NewFeature.Services.Repositories
         // Warehouse Department - AX month-end inventory value lines
         public DbSet<WarehouseStockLine> WarehouseStockLines { get; set; } = null!;
 
+        // Maintenance Department - AX project item journal (parts and materials) lines
+        public DbSet<MaintenancePartLine> MaintenancePartLines { get; set; } = null!;
+
         // Finance Department - the approved single template's two data sheets
         public DbSet<ChartOfAccount> ChartOfAccounts { get; set; } = null!;
         public DbSet<FinanceAccountBalance> FinanceAccountBalances { get; set; } = null!;
@@ -204,6 +207,17 @@ namespace NewFeature.Services.Repositories
                 e.Property(l => l.CostAmount).HasPrecision(18, 3);
                 e.Property(l => l.AuditDate).HasColumnType("date");
                 e.HasIndex(l => new { l.AuditDate, l.Warehouse });
+            });
+
+            modelBuilder.Entity<MaintenancePartLine>(e =>
+            {
+                e.Property(l => l.Quantity).HasPrecision(18, 3);
+                e.Property(l => l.CostValue).HasPrecision(18, 3);
+                e.Property(l => l.ActualKm).HasPrecision(18, 1);
+                e.Property(l => l.Date).HasColumnType("date");
+                e.HasIndex(l => l.Date);
+                e.HasIndex(l => l.WorkOrder);
+                e.HasIndex(l => l.ObjectCode);
             });
 
             modelBuilder.Entity<FinanceBudget>()
