@@ -15,7 +15,7 @@
  *     filters: [{ key: 'mapping', label: 'التصنيف', optionsFrom: 'mappings', param?, col?,
  *                 formatValue?, formatLabel? }],
  *     columns: [{ key, label, format? }],
- *     fields:  [{ key, label, type: 'text'|'number'|'date'|'datetime'|'select'|'textarea',
+ *     fields:  [{ key, label, type: 'text'|'number'|'date'|'datetime'|'select'|'select-int'|'select-bool'|'textarea',
  *                 required?, options?: [{ value, label }], col?: 4|6|12 }]
  *   });
  */
@@ -62,6 +62,7 @@
         if (raw === '' || raw === null || raw === undefined) return null;
         if (type === 'number') return Number(raw);
         if (type === 'select-int') return parseInt(raw, 10);
+        if (type === 'select-bool') return raw === 'true';
         return raw;
     }
 
@@ -386,7 +387,7 @@
         const id = `${uid}-f-${f.key}`;
         const label = `<label class="form-label small" for="${id}">${esc(f.label)}${f.required ? ' <span class="text-danger">*</span>' : ''}</label>`;
         let input;
-        if (f.type === 'select' || f.type === 'select-int') {
+        if (f.type === 'select' || f.type === 'select-int' || f.type === 'select-bool') {
             input = `<select id="${id}" class="form-select form-control-glass">
                         <option value="">${f.required ? '-- اختر --' : '--'}</option>
                         ${(f.options || []).map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}

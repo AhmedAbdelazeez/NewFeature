@@ -24,6 +24,7 @@ namespace NewFeature.Pages
                 if (User.IsInRole("SALES")) return RedirectToPage("/Sales");
                 if (User.IsInRole("FIN")) return RedirectToPage("/Finance");
                 if (User.IsInRole("OPS")) return RedirectToPage("/Operations");
+                if (User.IsInRole("UMRAH")) return RedirectToPage("/Umrah");
             }
 
             return Page();

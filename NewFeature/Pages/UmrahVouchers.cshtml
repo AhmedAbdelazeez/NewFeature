@@ -1,0 +1,76 @@
+@page
+@model UmrahVouchersModel
+@using NewFeature.Pages.Shared
+@using NewFeature.Services.ExcelImport
+@{
+    ViewData["Title"] = "إدارة العمرة - الفواتير";
+    var landing = new DepartmentUploadLanding
+    {
+        Title = "إدارة العمرة - الفواتير",
+        Subtitle = "رفع تقرير الفواتير من منصة العمرة (أو ملف حزمة المؤشرات كما هو). رقم الفاتورة فريد: الرفع يستبدل الفواتير الموجودة في الملف ويضيف الجديدة، والمؤشرات تظهر في لوحة المؤشرات التنفيذية.",
+        Icon = "bi-receipt",
+        TemplateUrl = "/api/umrah/vouchers/template",
+        UploadUrl = "/api/umrah/vouchers/bulk-upload",
+        Sheets = new[] { DepartmentTemplates.UmrahVouchers }
+    };
+}
+<a href="/Umrah" class="btn btn-sm btn-link text-muted text-decoration-none px-0 mb-2"><i class="bi bi-arrow-right me-1"></i>إدارة العمرة</a>
+<partial name="_DepartmentUploadLanding" model="landing" />
+
+<div class="mb-5">
+    <h5 class="fw-bold mb-3"><i class="bi bi-table me-2"></i>الفواتير</h5>
+    <div id="crud-vouchers"></div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const f = RawahelCrud.format;
+            RawahelCrud.mount({
+                el: '#crud-vouchers',
+                itemName: 'فاتورة',
+                listUrl: '/api/umrah/vouchers/records',
+                createUrl: '/api/umrah/vouchers/records',
+                itemUrl: id => '/api/umrah/vouchers/records/' + id,
+                dateFilter: true,
+                searchPlaceholder: 'بحث برقم الفاتورة أو المجموعة أو الوكيل...',
+                columns: [
+                    { key: 'voucherNumber', label: 'رقم الفاتورة', format: v => '<strong>' + f.esc(v) + '</strong>' },
+                    { key: 'issueDate', label: 'تاريخ الإصدار', format: v => f.date(v) },
+                    { key: 'groupName', label: 'المجموعة', format: (v, r) => f.esc(v || '') + '<div class="small text-muted">' + f.esc(r.groupNumber || '') + '</div>' },
+                    { key: 'agentName', label: 'الوكيل' },
+                    { key: 'pilgrims', label: 'المعتمرون' },
+                    { key: 'visaFees', label: 'التأشيرة', format: v => f.number(v, 2) },
+                    { key: 'hotels', label: 'الفنادق', format: v => f.number(v, 2) },
+                    { key: 'totalAmount', label: 'المبلغ الإجمالي', format: v => f.number(v, 2) }
+                ],
+                fields: [
+                    { key: 'voucherNumber', label: 'رقم الفاتورة', required: true, col: 4 },
+                    { key: 'issueDate', label: 'تاريخ الاصدار', type: 'date', required: true, col: 4 },
+                    { key: 'expiryDate', label: 'تاريخ الانتهاء', type: 'date', col: 4 },
+                    { key: 'agentNumber', label: 'رقم الوكيل', col: 4 },
+                    { key: 'agentName', label: 'اسم الوكيل', col: 8 },
+                    { key: 'subAgentCode', label: 'كود الوكيل الفرعي', col: 4 },
+                    { key: 'subAgentName', label: 'الوكيل الفرعي', col: 8 },
+                    { key: 'groupNumber', label: 'رقم المجموعة', col: 4 },
+                    { key: 'groupName', label: 'اسم المجموعة', col: 8 },
+                    { key: 'pilgrims', label: 'عدد المعتمرين', type: 'number', required: true, col: 3 },
+                    { key: 'programmeDays', label: 'مدة البرنامج', type: 'number', col: 3 },
+                    { key: 'status', label: 'حالة الفاتورة', col: 6 },
+                    { key: 'visaFees', label: 'رسوم التأشيرة', type: 'number', col: 3 },
+                    { key: 'eServices', label: 'رسوم وأجور الخدمات الالكترونية', type: 'number', col: 3 },
+                    { key: 'insurance', label: 'خدمات التامين', type: 'number', col: 3 },
+                    { key: 'groundServices', label: 'الخدمات الارضية', type: 'number', col: 3 },
+                    { key: 'enrichment', label: 'الخدمات الاثرائية', type: 'number', col: 3 },
+                    { key: 'additional', label: 'الخدمات الاضافية', type: 'number', col: 3 },
+                    { key: 'transport', label: 'النقل', type: 'number', col: 3 },
+                    { key: 'hotels', label: 'اجمالي الفنادق', type: 'number', col: 3 },
+                    { key: 'makkahHotels', label: 'فنادق مكة المكرمة', type: 'number', col: 3 },
+                    { key: 'madinahHotels', label: 'فنادق المدينة المنورة', type: 'number', col: 3 },
+                    { key: 'returnedToUmrahCompany', label: 'المبلغ المرتجع لشركة العمرة', type: 'number', col: 3 },
+                    { key: 'totalAmount', label: 'المبلغ الاجمالي', type: 'number', col: 3 }
+                ]
+            });
+        })();
+    </script>
+}

@@ -185,7 +185,8 @@ namespace NewFeature.Services.Repositories
                 new Department { NameEn = "Tourism", NameAr = "السياحة", Code = "TOUR", IsCompliant = true },
                 new Department { NameEn = "Client Relations", NameAr = "علاقات العملاء", Code = "CR", IsCompliant = true },
                 new Department { NameEn = "Task Management", NameAr = "إدارة المهام", Code = "TASK", IsCompliant = true },
-                new Department { NameEn = "Sales", NameAr = "إدارة المبيعات", Code = "SALES", IsCompliant = true }
+                new Department { NameEn = "Sales", NameAr = "إدارة المبيعات", Code = "SALES", IsCompliant = true },
+                new Department { NameEn = "Umrah", NameAr = "إدارة العمرة", Code = "UMRAH", IsCompliant = true }
             };
 
             foreach (var dept in departmentsToSeed)
@@ -204,6 +205,11 @@ namespace NewFeature.Services.Repositories
             // Management) are hidden from navigation for now, so they don't get a login account.
             // Combined with the single Admin user above, this yields exactly 10 seeded users.
             // Existing users are never touched - only a missing one is created.
+            // The Umrah department's role exists so an admin can give a user access to the Umrah
+            // pages from Settings; no login is seeded for it.
+            if (!await roleManager.RoleExistsAsync("UMRAH"))
+                await roleManager.CreateAsync(new IdentityRole("UMRAH"));
+
             string[] liveDepartmentCodes = { "HR", "OPS", "FLEET", "COMP", "PMO", "SALES", "CR", "FIN", "MAINT" };
             var allDepartments = context.Departments.Where(d => liveDepartmentCodes.Contains(d.Code)).ToList();
             foreach (var dept in allDepartments)

@@ -76,6 +76,8 @@ namespace NewFeature.Services.Repositories
         // Maintenance Department - AX project item journal (parts and materials) lines
         public DbSet<MaintenancePartLine> MaintenancePartLines { get; set; } = null!;
         public DbSet<SalesOrderLine> SalesOrderLines { get; set; } = null!;
+        public DbSet<UmrahPilgrim> UmrahPilgrims { get; set; } = null!;
+        public DbSet<UmrahVoucher> UmrahVouchers { get; set; } = null!;
 
         // Finance Department - the approved single template's two data sheets
         public DbSet<ChartOfAccount> ChartOfAccounts { get; set; } = null!;
@@ -231,6 +233,31 @@ namespace NewFeature.Services.Repositories
                 e.HasIndex(l => l.DeliveryDate);
                 e.HasIndex(l => l.RentOrderNo);
                 e.HasIndex(l => l.CustomerCode);
+            });
+
+            modelBuilder.Entity<UmrahPilgrim>(e =>
+            {
+                e.HasIndex(p => p.GroupNumber);
+                e.HasIndex(p => p.PilgrimNumber);
+                e.HasIndex(p => p.EntryDate);
+            });
+
+            modelBuilder.Entity<UmrahVoucher>(e =>
+            {
+                e.Property(v => v.GroundServices).HasPrecision(18, 2);
+                e.Property(v => v.EServices).HasPrecision(18, 2);
+                e.Property(v => v.VisaFees).HasPrecision(18, 2);
+                e.Property(v => v.Insurance).HasPrecision(18, 2);
+                e.Property(v => v.Enrichment).HasPrecision(18, 2);
+                e.Property(v => v.Additional).HasPrecision(18, 2);
+                e.Property(v => v.Transport).HasPrecision(18, 2);
+                e.Property(v => v.Hotels).HasPrecision(18, 2);
+                e.Property(v => v.MakkahHotels).HasPrecision(18, 2);
+                e.Property(v => v.MadinahHotels).HasPrecision(18, 2);
+                e.Property(v => v.ReturnedToUmrahCompany).HasPrecision(18, 2);
+                e.Property(v => v.TotalAmount).HasPrecision(18, 2);
+                e.HasIndex(v => v.VoucherNumber).IsUnique();
+                e.HasIndex(v => v.IssueDate);
             });
 
             modelBuilder.Entity<FinanceBudget>()

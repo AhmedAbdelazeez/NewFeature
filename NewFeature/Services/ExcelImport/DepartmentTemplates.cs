@@ -377,6 +377,144 @@ namespace NewFeature.Services.ExcelImport
             }
         };
 
+        // ─────────── Umrah: the Umrah portal's pilgrims and vouchers ───────────
+        // The "Data" sheets of Rawahel's two Umrah KPI packages, read as-is (Arabic headers exactly
+        // as the portal exports them).
+        public const string PilAgentNumber = "agentNumber";
+        public const string PilAgentName = "agentName";
+        public const string PilSubAgentCode = "subAgentCode";
+        public const string PilSubAgentName = "subAgentName";
+        public const string PilAgentCountry = "agentCountry";
+        public const string PilGroupNumber = "groupNumber";
+        public const string PilGroupName = "groupName";
+        public const string PilPilgrimNumber = "pilgrimNumber";
+        public const string PilNationality = "nationality";
+        public const string PilGender = "gender";
+        public const string PilEntryDate = "entryDate";
+        public const string PilArrivalFlight = "arrivalFlight";
+        public const string PilEntryPort = "entryPort";
+        public const string PilExitDate = "exitDate";
+        public const string PilDepartureFlight = "departureFlight";
+        public const string PilExitPort = "exitPort";
+        public const string PilStayDays = "stayDays";
+        public const string PilProgrammeDays = "programmeDays";
+        public const string PilRemainingStayDays = "remainingStayDays";
+        public const string PilVisaIssueDate = "visaIssueDate";
+        public const string PilVisaType = "visaType";
+        public const string PilStatus = "status";
+        public const string PilExited = "exited";
+        public const string PilB2C = "individualB2C";
+        public const string PilInKingdom = "inKingdom";
+        public const string PilPresencePeriod = "presencePeriod";
+        public const string PilVisaExtended = "visaExtended";
+        public const string PilUmrahPermit = "umrahPermitIssued";
+        public const string PilRawdahPermit = "rawdahPermitAdded";
+
+        private static ExcelColumnDefinition Col(string key, string display, bool required = false, params string[] aliases) =>
+            new() { Key = key, DisplayName = display, Required = required, HeaderAliases = aliases.Length > 0 ? aliases : new[] { display } };
+
+        public static ExcelTemplateDefinition UmrahPilgrims { get; } = new()
+        {
+            TemplateName = "المعتمرون من منصة العمرة",
+            SheetNameAliases = new[] { "Data", "Pilgrims", "المعتمرون" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = PilPilgrimNumber,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                Col(PilAgentNumber, "رقم الوكيل"),
+                Col(PilAgentName, "اسم الوكيل"),
+                Col(PilSubAgentCode, "كود الوكيل الفرعي"),
+                Col(PilSubAgentName, "الوكيل الفرعي"),
+                Col(PilAgentCountry, "دولة الوكيل"),
+                Col(PilGroupNumber, "رقم المجموعة", true),
+                Col(PilGroupName, "اسم المجموعة"),
+                Col(PilPilgrimNumber, "رقم المعتمر في النظام", true, "رقم المعتمر في النظام", "رقم المعتمر"),
+                Col(PilNationality, "الجنسية"),
+                Col(PilGender, "النوع"),
+                Col(PilEntryDate, "تاريخ الدخول"),
+                Col(PilArrivalFlight, "رقم رحلة الوصول"),
+                Col(PilEntryPort, "منفذ الدخول"),
+                Col(PilExitDate, "تاريخ الخروج"),
+                Col(PilDepartureFlight, "رقم رحلة المغادرة"),
+                Col(PilExitPort, "منفذ الخروج"),
+                Col(PilStayDays, "عدد ايام الاقامة", false, "عدد ايام الاقامة", "عدد أيام الإقامة"),
+                Col(PilProgrammeDays, "مده البرنامج", false, "مده البرنامج", "مدة البرنامج"),
+                Col(PilRemainingStayDays, "المدة المتبقية من الإقامة"),
+                Col(PilVisaIssueDate, "تاريخ اصدار التأشيرة", false, "تاريخ اصدار التأشيرة", "تاريخ إصدار التأشيرة"),
+                Col(PilVisaType, "نوع التأشيرة"),
+                Col(PilStatus, "حالة المعتمر", true),
+                Col(PilExited, "حالة الخروج"),
+                Col(PilB2C, "عمرة الافراد - B2C"),
+                Col(PilInKingdom, "متواجد داخل المملكة"),
+                Col(PilPresencePeriod, "فترة التواجد"),
+                Col(PilVisaExtended, "تمديد التأشيرة"),
+                Col(PilUmrahPermit, "اصدار تصريح عمرة"),
+                Col(PilRawdahPermit, "اضافة اصدار تصريح روضة")
+            }
+        };
+
+        public const string VouNumber = "voucherNumber";
+        public const string VouAgentName = "agentName";
+        public const string VouAgentNumber = "agentNumber";
+        public const string VouSubAgentName = "subAgentName";
+        public const string VouSubAgentCode = "subAgentCode";
+        public const string VouGroupNumber = "groupNumber";
+        public const string VouGroupName = "groupName";
+        public const string VouPilgrims = "pilgrims";
+        public const string VouIssueDate = "issueDate";
+        public const string VouExpiryDate = "expiryDate";
+        public const string VouStatus = "status";
+        public const string VouGroundServices = "groundServices";
+        public const string VouEServices = "eServices";
+        public const string VouVisaFees = "visaFees";
+        public const string VouInsurance = "insurance";
+        public const string VouEnrichment = "enrichment";
+        public const string VouAdditional = "additional";
+        public const string VouTransport = "transport";
+        public const string VouHotels = "hotels";
+        public const string VouMakkahHotels = "makkahHotels";
+        public const string VouMadinahHotels = "madinahHotels";
+        public const string VouProgrammeDays = "programmeDays";
+        public const string VouReturned = "returnedToUmrahCompany";
+        public const string VouTotal = "totalAmount";
+
+        public static ExcelTemplateDefinition UmrahVouchers { get; } = new()
+        {
+            TemplateName = "فواتير منصة العمرة",
+            SheetNameAliases = new[] { "Data", "Vouchers", "الفواتير" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = VouNumber,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                Col(VouNumber, "رقم الفاتورة", true),
+                Col(VouAgentName, "اسم الوكيل"),
+                Col(VouAgentNumber, "رقم الوكيل"),
+                Col(VouSubAgentName, "الوكيل الفرعي"),
+                Col(VouSubAgentCode, "كود الوكيل الفرعي"),
+                Col(VouGroupNumber, "رقم المجموعة"),
+                Col(VouGroupName, "اسم المجموعة"),
+                Col(VouPilgrims, "عدد المعتمرين", true),
+                Col(VouIssueDate, "تاريخ الاصدار", true, "تاريخ الاصدار", "تاريخ الإصدار"),
+                Col(VouExpiryDate, "تاريخ الانتهاء"),
+                Col(VouStatus, "حالة الفاتورة"),
+                Col(VouGroundServices, "اجمالي الخدمات الارضية"),
+                Col(VouEServices, "اجمالي رسوم وأجور الخدمات الالكترونية"),
+                Col(VouVisaFees, "رسوم التأشيرة"),
+                Col(VouInsurance, "اجمالي خدمات التامين"),
+                Col(VouEnrichment, "اجمالي الخدمات الاثرائية"),
+                Col(VouAdditional, "اجمالي الخدمات الاضافية"),
+                Col(VouTransport, "اجمالي النقل"),
+                Col(VouHotels, "اجمالي الفنادق"),
+                Col(VouMakkahHotels, "فنادق مكة المكرمة"),
+                Col(VouMadinahHotels, "فنادق المدينة المنورة"),
+                Col(VouProgrammeDays, "مدة البرنامج", false, "مدة البرنامج", "مده البرنامج"),
+                Col(VouReturned, "اجمالي المبلغ المرتجع لشركة العمرة"),
+                Col(VouTotal, "المبلغ الاجمالي", true, "المبلغ الاجمالي", "المبلغ الإجمالي")
+            }
+        };
+
         // ─────────── Finance: two templates, the account tree and the monthly figures ───────────
         // The chart of accounts (COA) is reference data that changes a few times a year; the trial
         // balance arrives every month. They are uploaded as two separate files for exactly that

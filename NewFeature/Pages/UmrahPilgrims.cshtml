@@ -1,0 +1,78 @@
+@page
+@model UmrahPilgrimsModel
+@using NewFeature.Pages.Shared
+@using NewFeature.Services.ExcelImport
+@{
+    ViewData["Title"] = "إدارة العمرة - المعتمرون";
+    var landing = new DepartmentUploadLanding
+    {
+        Title = "إدارة العمرة - المعتمرون",
+        Subtitle = "رفع تقرير المعتمرين من منصة العمرة (أو ملف حزمة المؤشرات كما هو). الرفع يستبدل معتمري المجموعات الموجودة في الملف، والمؤشرات تظهر في لوحة المؤشرات التنفيذية.",
+        Icon = "bi-people",
+        TemplateUrl = "/api/umrah/pilgrims/template",
+        UploadUrl = "/api/umrah/pilgrims/bulk-upload",
+        Sheets = new[] { DepartmentTemplates.UmrahPilgrims }
+    };
+}
+<a href="/Umrah" class="btn btn-sm btn-link text-muted text-decoration-none px-0 mb-2"><i class="bi bi-arrow-right me-1"></i>إدارة العمرة</a>
+<partial name="_DepartmentUploadLanding" model="landing" />
+
+<div class="mb-5">
+    <h5 class="fw-bold mb-3"><i class="bi bi-table me-2"></i>المعتمرون</h5>
+    <div id="crud-pilgrims"></div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const f = RawahelCrud.format;
+            const yesNo = [{ value: 'false', label: 'لا' }, { value: 'true', label: 'نعم' }];
+            RawahelCrud.mount({
+                el: '#crud-pilgrims',
+                itemName: 'معتمر',
+                listUrl: '/api/umrah/pilgrims/records',
+                createUrl: '/api/umrah/pilgrims/records',
+                itemUrl: id => '/api/umrah/pilgrims/records/' + id,
+                dateFilter: true,
+                searchPlaceholder: 'بحث برقم المعتمر أو المجموعة أو الوكيل أو الجنسية أو الحالة...',
+                columns: [
+                    { key: 'pilgrimNumber', label: 'رقم المعتمر', format: v => '<strong>' + f.esc(v) + '</strong>' },
+                    { key: 'groupName', label: 'المجموعة', format: (v, r) => f.esc(v || '') + '<div class="small text-muted">' + f.esc(r.groupNumber) + '</div>' },
+                    { key: 'nationality', label: 'الجنسية' },
+                    { key: 'gender', label: 'النوع' },
+                    { key: 'entryDate', label: 'الدخول', format: v => f.date(v) },
+                    { key: 'exitDate', label: 'الخروج', format: v => f.date(v) },
+                    { key: 'programmeDays', label: 'مدة البرنامج' },
+                    { key: 'status', label: 'الحالة' }
+                ],
+                fields: [
+                    { key: 'pilgrimNumber', label: 'رقم المعتمر في النظام', required: true, col: 4 },
+                    { key: 'groupNumber', label: 'رقم المجموعة', required: true, col: 4 },
+                    { key: 'groupName', label: 'اسم المجموعة', col: 4 },
+                    { key: 'agentNumber', label: 'رقم الوكيل', col: 4 },
+                    { key: 'agentName', label: 'اسم الوكيل', col: 8 },
+                    { key: 'subAgentCode', label: 'كود الوكيل الفرعي', col: 4 },
+                    { key: 'subAgentName', label: 'الوكيل الفرعي', col: 4 },
+                    { key: 'agentCountry', label: 'دولة الوكيل', col: 4 },
+                    { key: 'nationality', label: 'الجنسية', col: 4 },
+                    { key: 'gender', label: 'النوع', type: 'select', col: 4, options: [{ value: 'ذكر', label: 'ذكر' }, { value: 'أنثي', label: 'أنثى' }] },
+                    { key: 'visaType', label: 'نوع التأشيرة', col: 4 },
+                    { key: 'visaIssueDate', label: 'تاريخ اصدار التأشيرة', type: 'date', col: 4 },
+                    { key: 'entryDate', label: 'تاريخ الدخول', type: 'date', col: 4 },
+                    { key: 'arrivalFlight', label: 'رقم رحلة الوصول (بري للوصول البري)', col: 4 },
+                    { key: 'entryPort', label: 'منفذ الدخول', col: 6 },
+                    { key: 'exitPort', label: 'منفذ الخروج', col: 6 },
+                    { key: 'exitDate', label: 'تاريخ الخروج', type: 'date', col: 4 },
+                    { key: 'departureFlight', label: 'رقم رحلة المغادرة', col: 4 },
+                    { key: 'stayDays', label: 'عدد ايام الاقامة', type: 'number', col: 4 },
+                    { key: 'programmeDays', label: 'مده البرنامج', type: 'number', col: 4 },
+                    { key: 'remainingStayDays', label: 'المدة المتبقية من الإقامة', type: 'number', col: 4 },
+                    { key: 'status', label: 'حالة المعتمر', col: 12 },
+                    { key: 'exited', label: 'حالة الخروج', type: 'select-bool', options: yesNo, col: 3 },
+                    { key: 'inKingdom', label: 'متواجد داخل المملكة', type: 'select-bool', options: yesNo, col: 3 },
+                    { key: 'presencePeriod', label: 'فترة التواجد', col: 6 }
+                ]
+            });
+        })();
+    </script>
+}
