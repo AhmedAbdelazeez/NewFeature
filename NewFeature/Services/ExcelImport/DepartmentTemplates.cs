@@ -211,6 +211,53 @@ namespace NewFeature.Services.ExcelImport
             }
         };
 
+        // ─────────── Warehouse: AX month-end inventory value ───────────
+        // The "Data" sheet of Rawahel's Warehouse KPI package, read as-is: one line per item, per
+        // warehouse, per month end. "Warehouse Group" is a lookup formula in their workbook; when
+        // it is missing the importer looks the warehouse up in the package's "Warehouses" sheet.
+        public const string WarehouseItemNumber = "itemNumber";
+        public const string WarehouseItemGroup = "itemGroup";
+        public const string WarehouseItemNameEn = "itemNameEn";
+        public const string WarehouseItemNameAr = "itemNameAr";
+        public const string WarehouseCode = "warehouse";
+        public const string WarehouseQuantity = "quantity";
+        public const string WarehouseUnitPrice = "unitPrice";
+        public const string WarehouseCostAmount = "costAmount";
+        public const string WarehouseAuditDate = "auditDate";
+        public const string WarehouseGroupName = "warehouseGroup";
+
+        public static ExcelTemplateDefinition WarehouseStock { get; } = new()
+        {
+            TemplateName = "قيمة المخزون من AX (Inventory value)",
+            SheetNameAliases = new[] { "Data", "Stock", "Inventory" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = WarehouseItemNumber,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                new() { Key = WarehouseItemNumber, DisplayName = "Item number (رقم الصنف)", Required = true,
+                        HeaderAliases = new[] { "Item number", "Item No", "رقم الصنف" } },
+                new() { Key = WarehouseItemGroup, DisplayName = "Item group (مجموعة الصنف)",
+                        HeaderAliases = new[] { "Item group", "مجموعة الصنف" } },
+                new() { Key = WarehouseItemNameEn, DisplayName = "Item name (English) (اسم الصنف)",
+                        HeaderAliases = new[] { "Item name (English)", "اسم الصنف" } },
+                new() { Key = WarehouseItemNameAr, DisplayName = "Item name (Arabic) (اسم الصنف بالعربي)",
+                        HeaderAliases = new[] { "Item name (Arabic)", "اسم الصنف بالعربي" } },
+                new() { Key = WarehouseCode, DisplayName = "Warehouse (المستودع)",
+                        HeaderAliases = new[] { "Warehouse", "المستودع" } },
+                new() { Key = WarehouseQuantity, DisplayName = "Quantity (الكمية)",
+                        HeaderAliases = new[] { "Quantity", "الكمية" } },
+                new() { Key = WarehouseUnitPrice, DisplayName = "Unit Price (سعر الوحدة)",
+                        HeaderAliases = new[] { "Unit Price", "سعر الوحدة" } },
+                new() { Key = WarehouseCostAmount, DisplayName = "Cost amount (القيمة)", Required = true,
+                        HeaderAliases = new[] { "Cost amount", "Cost value", "القيمة" } },
+                new() { Key = WarehouseAuditDate, DisplayName = "Audit Date (نهاية الشهر)", Required = true,
+                        HeaderAliases = new[] { "Audit Date", "Month end", "نهاية الشهر" } },
+                new() { Key = WarehouseGroupName, DisplayName = "Warehouse Group (مجموعة المستودع)",
+                        HeaderAliases = new[] { "Warehouse Group", "مجموعة المستودع" } }
+            }
+        };
+
         // ─────────── Finance: two templates, the account tree and the monthly figures ───────────
         // The chart of accounts (COA) is reference data that changes a few times a year; the trial
         // balance arrives every month. They are uploaded as two separate files for exactly that

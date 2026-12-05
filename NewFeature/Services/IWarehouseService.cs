@@ -1,22 +1,20 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 using NewFeature.Models;
 
 namespace NewFeature.Services
 {
-    // Storage / Warehouse department (إدارة التخزين) service: paginated + date-filtered inventory
-    // listing, KPIs, and dynamic Excel bulk-upload. Reuses the existing InventoryItem model
-    // (shared with Procurement) but exposes it as its own department module.
+    // Storage / Warehouse department (إدارة التخزين): AX's month-end inventory value lines - the
+    // page's index + CRUD, the Excel upload, and the KPIs the executive dashboard reads.
     public interface IWarehouseService
     {
-        Task<PagedResultDto<InventoryItemDto>> GetInventoryItemsAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate);
-        Task<InventoryItemDto?> GetInventoryItemByIdAsync(int id);
-        Task<InventoryItemDto> CreateInventoryItemAsync(InventoryItemDto dto);
-        Task<bool> UpdateInventoryItemAsync(InventoryItemDto dto);
-        Task<bool> DeleteInventoryItemAsync(int id);
-        Task<WarehouseKpisDto> GetWarehouseKpisAsync();
-        Task<(int SuccessCount, List<string> Errors)> BulkUploadInventoryAsync(Stream excelStream);
+        Task<PagedResultDto<WarehouseStockLineDto>> GetStockLinesPagedAsync(int page, int pageSize, string? search, DateTime? fromDate, DateTime? toDate);
+        Task<WarehouseStockLineDto?> GetStockLineAsync(int id);
+        Task<CrudResult<WarehouseStockLineDto>> CreateStockLineAsync(WarehouseStockLineDto dto);
+        Task<CrudResult<WarehouseStockLineDto>> UpdateStockLineAsync(int id, WarehouseStockLineDto dto);
+        Task<bool> DeleteStockLineAsync(int id);
+
+        Task<WarehouseKpisDto> GetWarehouseKpisAsync(DateTime? asOf = null);
+        Task<ExcelImportResultDto> BulkUploadStockAsync(System.IO.Stream excelStream);
     }
 }

@@ -70,6 +70,9 @@ namespace NewFeature.Services.Repositories
         // Operations Department - the approved single dispatch-log template
         public DbSet<OperationsDispatchRecord> OperationsDispatchRecords { get; set; } = null!;
 
+        // Warehouse Department - AX month-end inventory value lines
+        public DbSet<WarehouseStockLine> WarehouseStockLines { get; set; } = null!;
+
         // Finance Department - the approved single template's two data sheets
         public DbSet<ChartOfAccount> ChartOfAccounts { get; set; } = null!;
         public DbSet<FinanceAccountBalance> FinanceAccountBalances { get; set; } = null!;
@@ -193,6 +196,15 @@ namespace NewFeature.Services.Repositories
             // delete and the index page's date filter.
             modelBuilder.Entity<OperationsDispatchRecord>()
                 .HasIndex(r => new { r.DeliveryDate, r.RentOrder, r.BusNumber, r.Direction });
+
+            modelBuilder.Entity<WarehouseStockLine>(e =>
+            {
+                e.Property(l => l.Quantity).HasPrecision(18, 3);
+                e.Property(l => l.UnitPrice).HasPrecision(18, 4);
+                e.Property(l => l.CostAmount).HasPrecision(18, 3);
+                e.Property(l => l.AuditDate).HasColumnType("date");
+                e.HasIndex(l => new { l.AuditDate, l.Warehouse });
+            });
 
             modelBuilder.Entity<FinanceBudget>()
                 .Property(fb => fb.AllocatedAmount)

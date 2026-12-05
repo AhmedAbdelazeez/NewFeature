@@ -1,290 +1,407 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NewFeature.Models;
+using NewFeature.Services.ExcelImport;
 using NewFeature.Services.Repositories;
 
 namespace NewFeature.Services
 {
+    // Storage / Warehouse department (إدارة التخزين). Its one data source is AX's month-end
+    // inventory value report (Rawahel's Warehouse KPI package, "Data" sheet): the Warehouse page
+    // uploads it and lists / edits its lines, and the KPIs below follow the package's own
+    // "Dashboard" sheet formula by formula.
     public class WarehouseService : IWarehouseService
     {
-        private readonly ApplicationDbContext _context;
+        // Warehouse-group prefixes the workbook's SUMIFS use ("Main store*", "Custody*", ...).
+        private const string GroupMainStore = "Main store";
+        private const string GroupCustody = "Custody";
+        private const string GroupGlass = "Glass";
+        private const string GroupTools = "Tools";
+        private const string GroupRepaired = "Repaired";
 
-        public WarehouseService(ApplicationDbContext context)
+        private readonly ApplicationDbContext _context;
+        private readonly ILogger<WarehouseService> _logger;
+
+        public WarehouseService(ApplicationDbContext context, ILogger<WarehouseService> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
-        #region Inventory CRUD (paginated + date filtered)
-        public async Task<PagedResultDto<InventoryItemDto>> GetInventoryItemsAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate)
+        #region Stock lines: index + CRUD (the Warehouse page)
+        public async Task<PagedResultDto<WarehouseStockLineDto>> GetStockLinesPagedAsync(
+            int page, int pageSize, string? search, DateTime? fromDate, DateTime? toDate)
         {
             if (page < 1) page = 1;
-            if (pageSize < 1) pageSize = 10;
+            if (pageSize < 1) pageSize = 20;
             if (pageSize > 200) pageSize = 200;
 
-            var query = _context.InventoryItems.AsQueryable();
-
-            if (fromDate.HasValue)
-                query = query.Where(i => i.LastAuditDate >= fromDate.Value.Date);
-            if (toDate.HasValue)
-                query = query.Where(i => i.LastAuditDate < toDate.Value.Date.AddDays(1));
+            var query = _context.WarehouseStockLines.AsNoTracking().AsQueryable();
+            if (fromDate.HasValue) query = query.Where(l => l.AuditDate >= fromDate.Value.Date);
+            if (toDate.HasValue) query = query.Where(l => l.AuditDate < toDate.Value.Date.AddDays(1));
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(l =>
+                    l.ItemNumber.Contains(term) ||
+                    (l.ItemNameEn != null && l.ItemNameEn.Contains(term)) ||
+                    (l.ItemNameAr != null && l.ItemNameAr.Contains(term)) ||
+                    (l.ItemGroup != null && l.ItemGroup.Contains(term)) ||
+                    (l.Warehouse != null && l.Warehouse.Contains(term)) ||
+                    (l.WarehouseGroup != null && l.WarehouseGroup.Contains(term)));
+            }
 
             var totalCount = await query.CountAsync();
-
             var items = await query
-                .OrderByDescending(i => i.LastAuditDate)
+                .OrderByDescending(l => l.AuditDate).ThenBy(l => l.Warehouse).ThenBy(l => l.ItemNumber).ThenBy(l => l.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(i => MapToDto(i))
                 .ToListAsync();
 
-            return new PagedResultDto<InventoryItemDto>
+            return new PagedResultDto<WarehouseStockLineDto>
             {
-                Items = items,
+                Items = items.Select(ToDto).ToList(),
                 TotalCount = totalCount,
                 Page = page,
                 PageSize = pageSize
             };
         }
 
-        public async Task<InventoryItemDto?> GetInventoryItemByIdAsync(int id)
+        public async Task<WarehouseStockLineDto?> GetStockLineAsync(int id)
         {
-            var item = await _context.InventoryItems.FindAsync(id);
-            return item == null ? null : MapToDto(item);
+            var line = await _context.WarehouseStockLines.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id);
+            return line == null ? null : ToDto(line);
         }
 
-        public async Task<InventoryItemDto> CreateInventoryItemAsync(InventoryItemDto dto)
+        public async Task<CrudResult<WarehouseStockLineDto>> CreateStockLineAsync(WarehouseStockLineDto dto)
         {
-            var item = new InventoryItem
-            {
-                ItemNameEn = dto.ItemNameEn,
-                ItemNameAr = dto.ItemNameAr,
-                Category = dto.Category,
-                Quantity = dto.Quantity,
-                ReorderLevel = dto.ReorderLevel,
-                UnitPrice = dto.UnitPrice,
-                LastAuditDate = dto.LastAuditDate,
-                DiscrepancyCount = dto.DiscrepancyCount
-            };
+            var errors = Validate(dto);
+            if (errors.Count > 0) return CrudResult<WarehouseStockLineDto>.Invalid(errors);
 
-            _context.InventoryItems.Add(item);
+            var line = new WarehouseStockLine();
+            Apply(dto, line);
+            line.WarehouseGroup ??= await KnownGroupForAsync(line.Warehouse);
+            _context.WarehouseStockLines.Add(line);
             await _context.SaveChangesAsync();
-            dto.Id = item.Id;
+            return CrudResult<WarehouseStockLineDto>.Ok(ToDto(line));
+        }
+
+        public async Task<CrudResult<WarehouseStockLineDto>> UpdateStockLineAsync(int id, WarehouseStockLineDto dto)
+        {
+            var line = await _context.WarehouseStockLines.FirstOrDefaultAsync(l => l.Id == id);
+            if (line == null) return CrudResult<WarehouseStockLineDto>.Missing();
+
+            var errors = Validate(dto);
+            if (errors.Count > 0) return CrudResult<WarehouseStockLineDto>.Invalid(errors);
+
+            Apply(dto, line);
+            line.WarehouseGroup ??= await KnownGroupForAsync(line.Warehouse);
+            await _context.SaveChangesAsync();
+            return CrudResult<WarehouseStockLineDto>.Ok(ToDto(line));
+        }
+
+        public async Task<bool> DeleteStockLineAsync(int id)
+        {
+            var line = await _context.WarehouseStockLines.FirstOrDefaultAsync(l => l.Id == id);
+            if (line == null) return false;
+            _context.WarehouseStockLines.Remove(line);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        // A line typed in by hand without a group takes the group its warehouse already has.
+        private async Task<string?> KnownGroupForAsync(string? warehouse)
+        {
+            if (string.IsNullOrWhiteSpace(warehouse)) return null;
+            return await _context.WarehouseStockLines.AsNoTracking()
+                .Where(l => l.Warehouse == warehouse && l.WarehouseGroup != null)
+                .OrderByDescending(l => l.AuditDate)
+                .Select(l => l.WarehouseGroup)
+                .FirstOrDefaultAsync();
+        }
+
+        // The single rule set for a stock line, used by the Excel import and the page's form alike.
+        // AX exports lines with no warehouse, no unit price and negative quantities (stock issued
+        // before it was received), and the workbook counts every one of them, so only the item and
+        // the month end are mandatory.
+        private static List<FieldErrorDto> Validate(WarehouseStockLineDto dto)
+        {
+            var errors = new List<FieldErrorDto>();
+            if (string.IsNullOrWhiteSpace(dto.ItemNumber)) errors.Add("itemNumber", "رقم الصنف (Item number) مطلوب.");
+            if (dto.AuditDate == default)
+                errors.Add("auditDate", "تاريخ نهاية الشهر (Audit Date) غير مقروء. استخدم الصيغة يوم/شهر/سنة.");
+            return errors;
+        }
+
+        private static void Apply(WarehouseStockLineDto dto, WarehouseStockLine line)
+        {
+            line.ItemNumber = Truncate(dto.ItemNumber, 50);
+            line.ItemGroup = TruncateOrNull(dto.ItemGroup, 60);
+            line.ItemNameEn = TruncateOrNull(dto.ItemNameEn, 300);
+            line.ItemNameAr = TruncateOrNull(dto.ItemNameAr, 300);
+            line.Warehouse = TruncateOrNull(dto.Warehouse, 30);
+            line.WarehouseGroup = TruncateOrNull(dto.WarehouseGroup, 150);
+            line.Quantity = dto.Quantity;
+            line.UnitPrice = dto.UnitPrice;
+            line.CostAmount = dto.CostAmount;
+            line.AuditDate = dto.AuditDate.Date;
+        }
+
+        private static WarehouseStockLineDto ToDto(WarehouseStockLine l) => new()
+        {
+            Id = l.Id,
+            ItemNumber = l.ItemNumber,
+            ItemGroup = l.ItemGroup,
+            ItemNameEn = l.ItemNameEn,
+            ItemNameAr = l.ItemNameAr,
+            Warehouse = l.Warehouse,
+            WarehouseGroup = l.WarehouseGroup,
+            Quantity = l.Quantity,
+            UnitPrice = l.UnitPrice,
+            CostAmount = l.CostAmount,
+            AuditDate = l.AuditDate
+        };
+        #endregion
+
+        #region KPIs (the package's "Dashboard" sheet)
+        public async Task<WarehouseKpisDto> GetWarehouseKpisAsync(DateTime? asOf = null)
+        {
+            var lines = _context.WarehouseStockLines.AsNoTracking();
+            if (asOf.HasValue)
+            {
+                var cutoff = asOf.Value.Date.AddDays(1);
+                lines = lines.Where(l => l.AuditDate < cutoff);
+            }
+
+            // Month-end totals: the workbook's trend table and the base of every value comparison.
+            var months = await lines
+                .GroupBy(l => l.AuditDate)
+                .Select(g => new WarehouseMonthDto
+                {
+                    MonthEnd = g.Key,
+                    StockValue = g.Sum(l => l.CostAmount),
+                    MainStore = g.Sum(l => l.WarehouseGroup != null && l.WarehouseGroup.StartsWith(GroupMainStore) ? l.CostAmount : 0m),
+                    Custody = g.Sum(l => l.WarehouseGroup != null && l.WarehouseGroup.StartsWith(GroupCustody) ? l.CostAmount : 0m),
+                    Lines = g.Count()
+                })
+                .OrderBy(m => m.MonthEnd)
+                .ToListAsync();
+
+            var dto = new WarehouseKpisDto { Months = months };
+            if (months.Count == 0) return dto;
+
+            var latest = months[^1];
+            var latestDate = latest.MonthEnd;
+            dto.HasData = true;
+            dto.LatestMonthEnd = latestDate;
+            dto.FirstMonthEnd = months[0].MonthEnd;
+            dto.StockValue = latest.StockValue;
+
+            // "Change vs October": the month end just before the latest one.
+            var previousMonthEnd = LastDayOfMonth(latestDate.AddDays(1 - latestDate.Day).AddMonths(-1));
+            var previous = months.FirstOrDefault(m => m.MonthEnd == previousMonthEnd);
+            dto.PreviousMonthEnd = previousMonthEnd;
+            dto.ChangeVsPreviousMonthPercent = ChangePercent(latest.StockValue, previous?.StockValue);
+
+            // "Change vs Dec 2025": the last year end before the latest month.
+            var previousYearEnd = new DateTime(latestDate.Year - 1, 12, 31);
+            var yearEnd = months.FirstOrDefault(m => m.MonthEnd == previousYearEnd);
+            dto.PreviousYearEnd = previousYearEnd;
+            dto.ChangeVsPreviousYearEndPercent = ChangePercent(latest.StockValue, yearEnd?.StockValue);
+
+            // Average stock of a year = the sum of its month-end values over the month ends it has
+            // (the workbook divides 2026 by 11 and 2025 by 12).
+            dto.CurrentYear = latestDate.Year;
+            var currentYearMonths = months.Where(m => m.MonthEnd.Year == latestDate.Year).ToList();
+            var previousYearMonths = months.Where(m => m.MonthEnd.Year == latestDate.Year - 1).ToList();
+            dto.CurrentYearMonths = currentYearMonths.Count;
+            dto.PreviousYearMonths = previousYearMonths.Count;
+            dto.AverageStockCurrentYear = currentYearMonths.Count > 0 ? currentYearMonths.Sum(m => m.StockValue) / currentYearMonths.Count : null;
+            dto.AverageStockPreviousYear = previousYearMonths.Count > 0 ? previousYearMonths.Sum(m => m.StockValue) / previousYearMonths.Count : null;
+
+            var peak = months.OrderByDescending(m => m.StockValue).First();
+            dto.PeakMonthEndValue = peak.StockValue;
+            dto.PeakMonthEnd = peak.MonthEnd;
+
+            // Everything else describes the latest month end's lines (~3,500 rows).
+            var current = await lines
+                .Where(l => l.AuditDate == latestDate)
+                .Select(l => new { l.ItemNumber, l.ItemGroup, l.Warehouse, l.WarehouseGroup, l.Quantity, l.CostAmount })
+                .ToListAsync();
+
+            decimal ValueOfGroup(string prefix) => current
+                .Where(l => l.WarehouseGroup != null && l.WarehouseGroup.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .Sum(l => l.CostAmount);
+
+            dto.MainStoreValue = ValueOfGroup(GroupMainStore);
+            dto.CustodyValue = ValueOfGroup(GroupCustody);
+            dto.GlassValue = ValueOfGroup(GroupGlass);
+            dto.ToolsValue = ValueOfGroup(GroupTools);
+            dto.RepairedPartsValue = ValueOfGroup(GroupRepaired);
+            dto.CustodySharePercent = Share(dto.CustodyValue, dto.StockValue);
+
+            dto.StockLines = current.Count;
+            dto.DistinctItems = current.Select(l => l.ItemNumber).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            dto.WarehousesWithStock = current
+                .Where(l => !string.IsNullOrWhiteSpace(l.Warehouse))
+                .Select(l => l.Warehouse!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Count();
+            dto.NegativeStockLines = current.Count(l => l.Quantity < 0);
+            dto.NegativeLinesValue = current.Where(l => l.Quantity < 0).Sum(l => l.CostAmount);
+            dto.ZeroValueLines = current.Count(l => l.CostAmount == 0);
+
+            // Detail table "Warehouse group": the four named groups, everything else as Other.
+            var named = new[]
+            {
+                ("Main store", dto.MainStoreValue), ("Custody", dto.CustodyValue),
+                ("Glass", dto.GlassValue), ("Tools", dto.ToolsValue)
+            };
+            dto.WarehouseGroups = named
+                .Select(g => new WarehouseValueItemDto { Label = g.Item1, Value = g.Item2, SharePercent = Share(g.Item2, dto.StockValue) })
+                .ToList();
+            var otherWarehouses = dto.StockValue - named.Sum(g => g.Item2);
+            dto.WarehouseGroups.Add(new WarehouseValueItemDto { Label = "Other", Value = otherWarehouses, SharePercent = Share(otherWarehouses, dto.StockValue) });
+
+            // Detail table "Item group": the five largest groups by value, everything else as Other.
+            var byItemGroup = current
+                .GroupBy(l => string.IsNullOrWhiteSpace(l.ItemGroup) ? "—" : l.ItemGroup!.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => new { Group = g.Key, Value = g.Sum(l => l.CostAmount) })
+                .OrderByDescending(g => g.Value)
+                .ToList();
+            dto.ItemGroups = byItemGroup.Take(5)
+                .Select(g => new WarehouseValueItemDto { Label = g.Group, Value = g.Value, SharePercent = Share(g.Value, dto.StockValue) })
+                .ToList();
+            var otherItems = dto.StockValue - dto.ItemGroups.Sum(g => g.Value);
+            dto.ItemGroups.Add(new WarehouseValueItemDto { Label = "Other", Value = otherItems, SharePercent = Share(otherItems, dto.StockValue) });
+
             return dto;
         }
 
-        public async Task<bool> UpdateInventoryItemAsync(InventoryItemDto dto)
-        {
-            var item = await _context.InventoryItems.FindAsync(dto.Id);
-            if (item == null) return false;
+        private static DateTime LastDayOfMonth(DateTime anyDayOfMonth) =>
+            new DateTime(anyDayOfMonth.Year, anyDayOfMonth.Month, DateTime.DaysInMonth(anyDayOfMonth.Year, anyDayOfMonth.Month));
 
-            item.ItemNameEn = dto.ItemNameEn;
-            item.ItemNameAr = dto.ItemNameAr;
-            item.Category = dto.Category;
-            item.Quantity = dto.Quantity;
-            item.ReorderLevel = dto.ReorderLevel;
-            item.UnitPrice = dto.UnitPrice;
-            item.LastAuditDate = dto.LastAuditDate;
-            item.DiscrepancyCount = dto.DiscrepancyCount;
+        private static double? ChangePercent(decimal current, decimal? baseline) =>
+            baseline is null or 0m ? null : Math.Round((double)(current / baseline.Value - 1m) * 100, 1, MidpointRounding.AwayFromZero);
 
-            await _context.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<bool> DeleteInventoryItemAsync(int id)
-        {
-            var item = await _context.InventoryItems.FindAsync(id);
-            if (item == null) return false;
-
-            _context.InventoryItems.Remove(item);
-            await _context.SaveChangesAsync();
-            return true;
-        }
+        private static double Share(decimal part, decimal whole) =>
+            whole == 0 ? 0 : Math.Round((double)(part / whole) * 100, 1, MidpointRounding.AwayFromZero);
         #endregion
 
-        #region KPIs
-        public async Task<WarehouseKpisDto> GetWarehouseKpisAsync()
+        #region Bulk upload (AX inventory value)
+        private static readonly Dictionary<string, string> ImportColumnFor = new()
         {
-            var items = await _context.InventoryItems.ToListAsync();
-
-            var totalItems = items.Count;
-            var totalStockValue = items.Sum(i => i.Quantity * i.UnitPrice);
-            var lowStockCount = items.Count(i => i.Quantity <= i.ReorderLevel);
-            var accurateCount = items.Count(i => i.DiscrepancyCount == 0);
-            var accuracyRate = totalItems > 0 ? ((double)accurateCount / totalItems) * 100.0 : 100.0;
-            var avgUnitPrice = totalItems > 0 ? items.Average(i => i.UnitPrice) : 0m;
-
-            return new WarehouseKpisDto
-            {
-                TotalItemsActual = totalItems,
-                TotalItemsTarget = System.Math.Max(totalItems, 50),
-
-                TotalStockValueActual = System.Math.Round(totalStockValue, 2),
-                TotalStockValueTarget = System.Math.Round(totalStockValue * 1.1m, 2),
-
-                LowStockItemsActual = lowStockCount,
-                LowStockItemsTarget = 0,
-
-                InventoryAccuracyRateActual = System.Math.Round(accuracyRate, 1),
-                InventoryAccuracyRateTarget = 99.0,
-
-                AverageUnitPriceActual = System.Math.Round(avgUnitPrice, 2),
-                AverageUnitPriceTarget = System.Math.Round(avgUnitPrice, 2)
-            };
-        }
-        #endregion
-
-        #region Bulk Upload
-        // Dynamic mapper for a storage/inventory Excel sheet. Column names are located by keyword
-        // (Arabic + English) since exact headers can vary between warehouse submissions, mirroring
-        // the approach used across the other bulk-upload services in this project.
-        public async Task<(int SuccessCount, List<string> Errors)> BulkUploadInventoryAsync(Stream excelStream)
-        {
-            var errors = new List<string>();
-            int successCount = 0;
-
-            try
-            {
-                using var workbook = new XLWorkbook(excelStream);
-                var worksheet = workbook.Worksheets.FirstOrDefault();
-                if (worksheet == null) return (0, new List<string> { "Excel file is empty." });
-
-                var firstRow = worksheet.Row(1);
-                var lastUsedCell = firstRow.LastCellUsed();
-                if (lastUsedCell == null) return (0, new List<string> { "Excel file has no header row." });
-
-                var headers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                for (int i = 1; i <= lastUsedCell.Address.ColumnNumber; i++)
-                {
-                    var val = firstRow.Cell(i).GetString().Trim();
-                    if (!string.IsNullOrEmpty(val)) headers[val] = i;
-                }
-
-                // Arabic/English aliases must be checked with the "(arabic)"/"(english)" qualifier
-                // first - the approved template's headers are "Item Name (Arabic)" and "Item Name
-                // (English)", and both contain the generic substring "item name". Without the
-                // qualifier, a plain "item name" search matches whichever of the two columns comes
-                // first in the header row (Arabic), so the English column never gets located and
-                // every English-only row (no Arabic name filled in) is silently skipped further
-                // down as "blank".
-                int nameArCol = FindColumn(headers, "item name (arabic)", "name (arabic)", "arabic name",
-                    "اسم الصنف", "الصنف بالعربي", "الصنف", "item name ar", "name ar");
-                int nameEnCol = FindColumn(headers, "item name (english)", "name (english)", "english name",
-                    "الصنف بالانجليزي", "item name", "name en");
-                int categoryCol = FindColumn(headers, "الفئة", "التصنيف", "category");
-                int quantityCol = FindColumn(headers, "الكمية", "quantity", "qty");
-                int reorderCol = FindColumn(headers, "حد الطلب", "الحد الأدنى", "reorder");
-                int priceCol = FindColumn(headers, "سعر الوحدة", "السعر", "unit price", "price");
-                int dateCol = FindColumn(headers, "تاريخ الجرد", "تاريخ آخر جرد", "audit date", "التاريخ", "date");
-                int discrepancyCol = FindColumn(headers, "الفروقات", "فروقات الجرد", "discrepancy");
-
-                var rows = worksheet.RowsUsed().Skip(1);
-
-                foreach (var row in rows)
-                {
-                    try
-                    {
-                        var nameAr = nameArCol != -1 ? row.Cell(nameArCol).GetString().Trim() : string.Empty;
-                        var nameEn = nameEnCol != -1 ? row.Cell(nameEnCol).GetString().Trim() : string.Empty;
-
-                        if (string.IsNullOrEmpty(nameAr) && string.IsNullOrEmpty(nameEn))
-                            continue; // blank row
-
-                        if (string.IsNullOrEmpty(nameAr)) nameAr = nameEn;
-                        if (string.IsNullOrEmpty(nameEn)) nameEn = nameAr;
-
-                        var category = categoryCol != -1 ? row.Cell(categoryCol).GetString().Trim() : string.Empty;
-                        if (string.IsNullOrEmpty(category)) category = "Spare Parts";
-
-                        int.TryParse(quantityCol != -1 ? row.Cell(quantityCol).GetString().Trim() : "0", out int quantity);
-                        int.TryParse(reorderCol != -1 ? row.Cell(reorderCol).GetString().Trim() : "0", out int reorderLevel);
-                        decimal.TryParse(priceCol != -1 ? row.Cell(priceCol).GetString().Trim() : "0", out decimal unitPrice);
-                        int.TryParse(discrepancyCol != -1 ? row.Cell(discrepancyCol).GetString().Trim() : "0", out int discrepancy);
-
-                        DateTime auditDate = DateTime.UtcNow.Date;
-                        if (dateCol != -1)
-                        {
-                            var dateStr = row.Cell(dateCol).GetString().Trim();
-                            var parsedDate = FlexibleDateParser.Parse(dateStr);
-                            if (parsedDate != null)
-                                auditDate = parsedDate.Value;
-                        }
-
-                        // Update existing item with the same Arabic name if present, otherwise create new
-                        var existing = (await _context.InventoryItems.ToListAsync())
-                            .FirstOrDefault(i => i.ItemNameAr.Equals(nameAr, StringComparison.OrdinalIgnoreCase));
-
-                        if (existing != null)
-                        {
-                            existing.Quantity = quantity;
-                            existing.ReorderLevel = reorderLevel;
-                            existing.UnitPrice = unitPrice;
-                            existing.LastAuditDate = auditDate;
-                            existing.DiscrepancyCount = discrepancy;
-                            if (!string.IsNullOrEmpty(category)) existing.Category = category;
-                        }
-                        else
-                        {
-                            var item = new InventoryItem
-                            {
-                                ItemNameAr = nameAr,
-                                ItemNameEn = nameEn,
-                                Category = category,
-                                Quantity = quantity,
-                                ReorderLevel = reorderLevel,
-                                UnitPrice = unitPrice,
-                                LastAuditDate = auditDate,
-                                DiscrepancyCount = discrepancy
-                            };
-                            _context.InventoryItems.Add(item);
-                        }
-
-                        successCount++;
-                    }
-                    catch (Exception ex)
-                    {
-                        errors.Add($"Row {row.RowNumber()}: {ex.Message}");
-                    }
-                }
-
-                if (successCount > 0) await _context.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                errors.Add($"Error processing Excel file: {ex.Message}");
-            }
-
-            return (successCount, errors);
-        }
-
-        private int FindColumn(Dictionary<string, int> headers, params string[] searchTerms)
-        {
-            foreach (var term in searchTerms)
-            {
-                var match = headers.Keys.FirstOrDefault(k => k.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
-                if (match != null) return headers[match];
-            }
-            return -1;
-        }
-        #endregion
-
-        #region Mapper
-        private static InventoryItemDto MapToDto(InventoryItem i) => new()
-        {
-            Id = i.Id,
-            ItemNameEn = i.ItemNameEn,
-            ItemNameAr = i.ItemNameAr,
-            Category = i.Category,
-            Quantity = i.Quantity,
-            ReorderLevel = i.ReorderLevel,
-            UnitPrice = i.UnitPrice,
-            LastAuditDate = i.LastAuditDate,
-            DiscrepancyCount = i.DiscrepancyCount
+            ["itemNumber"] = "Item number", ["auditDate"] = "Audit Date"
         };
+
+        // Every month end in the file replaces what is stored for that month end, in one
+        // transaction: re-uploading a month (or the whole package) never duplicates a line, and a
+        // file with only the latest month leaves the earlier months alone.
+        public async Task<ExcelImportResultDto> BulkUploadStockAsync(System.IO.Stream excelStream)
+        {
+            var monthEnds = new HashSet<DateTime>();
+            var groupByWarehouse = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            int replaced = 0;
+
+            // The full package is ~91,000 lines: change detection on every Add would dominate.
+            _context.ChangeTracker.AutoDetectChangesEnabled = false;
+            _context.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
+
+            var result = await ExcelImportEngine.RunAsync(
+                excelStream,
+                DepartmentTemplates.WarehouseStock,
+                row =>
+                {
+                    var dto = new WarehouseStockLineDto
+                    {
+                        ItemNumber = row.GetString(DepartmentTemplates.WarehouseItemNumber),
+                        ItemGroup = row.GetString(DepartmentTemplates.WarehouseItemGroup),
+                        ItemNameEn = row.GetString(DepartmentTemplates.WarehouseItemNameEn),
+                        ItemNameAr = row.GetString(DepartmentTemplates.WarehouseItemNameAr),
+                        Warehouse = row.GetString(DepartmentTemplates.WarehouseCode),
+                        WarehouseGroup = row.GetString(DepartmentTemplates.WarehouseGroupName),
+                        Quantity = row.GetDecimal(DepartmentTemplates.WarehouseQuantity) ?? 0m,
+                        UnitPrice = row.GetDecimal(DepartmentTemplates.WarehouseUnitPrice),
+                        CostAmount = row.GetDecimal(DepartmentTemplates.WarehouseCostAmount) ?? 0m,
+                        AuditDate = row.GetDate(DepartmentTemplates.WarehouseAuditDate)?.Date ?? default
+                    };
+
+                    var errors = Validate(dto);
+                    if (errors.Count > 0)
+                        return System.Threading.Tasks.Task.FromResult(
+                            ExcelRowOutcomeResult.Skipped(errors.Joined(), ImportColumnFor.GetValueOrDefault(errors[0].Field)));
+
+                    var line = new WarehouseStockLine();
+                    Apply(dto, line);
+                    if (line.WarehouseGroup == null && line.Warehouse != null &&
+                        groupByWarehouse.TryGetValue(line.Warehouse, out var group))
+                        line.WarehouseGroup = Truncate(group, 150);
+                    _context.WarehouseStockLines.Add(line);
+                    monthEnds.Add(line.AuditDate);
+
+                    return System.Threading.Tasks.Task.FromResult(ExcelRowOutcomeResult.Inserted());
+                },
+                async () =>
+                {
+                    if (monthEnds.Count == 0) return;
+                    var dates = monthEnds.ToList();
+
+                    await using var tx = await _context.Database.BeginTransactionAsync();
+                    replaced = await _context.WarehouseStockLines
+                        .Where(l => dates.Contains(l.AuditDate))
+                        .ExecuteDeleteAsync();
+                    _context.ChangeTracker.DetectChanges();
+                    await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+                },
+                _logger,
+                workbook => ReadWarehouseGroups(workbook, groupByWarehouse));
+
+            if (result.Success && monthEnds.Count > 0)
+            {
+                var first = monthEnds.Min();
+                var last = monthEnds.Max();
+                result.Message += monthEnds.Count == 1
+                    ? $" تم استبدال أرصدة نهاية شهر {last:dd/MM/yyyy}"
+                    : $" تم استبدال أرصدة {monthEnds.Count} نهاية شهر من {first:dd/MM/yyyy} إلى {last:dd/MM/yyyy}";
+                result.Message += replaced > 0 ? $" ({replaced:N0} سطر كان مسجلاً سابقاً)." : ".";
+            }
+
+            return result;
+        }
+
+        // The package's "Warehouses" sheet (Warehouse → Warehouse Group) backs the Data sheet's
+        // lookup formula; a Data sheet saved without that column still gets its groups from it.
+        private static void ReadWarehouseGroups(IXLWorkbook workbook, Dictionary<string, string> groups)
+        {
+            var sheet = workbook.Worksheets.FirstOrDefault(ws =>
+                ws.Name.Trim().Equals("Warehouses", StringComparison.OrdinalIgnoreCase));
+            if (sheet == null) return;
+
+            foreach (var row in sheet.RowsUsed().Skip(1))
+            {
+                var code = row.Cell(1).GetString().Trim();
+                var group = row.Cell(2).GetString().Trim();
+                if (code.Length > 0 && group.Length > 0) groups[code] = group;
+            }
+        }
         #endregion
+
+        private static string Truncate(string? value, int maxLength)
+        {
+            var trimmed = (value ?? string.Empty).Trim();
+            return trimmed.Length <= maxLength ? trimmed : trimmed.Substring(0, maxLength);
+        }
+
+        private static string? TruncateOrNull(string? value, int maxLength)
+        {
+            var trimmed = Truncate(value, maxLength);
+            return trimmed.Length == 0 ? null : trimmed;
+        }
     }
 }

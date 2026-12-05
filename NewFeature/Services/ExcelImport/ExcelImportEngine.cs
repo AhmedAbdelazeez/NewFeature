@@ -180,7 +180,10 @@ namespace NewFeature.Services.ExcelImport
             // "using NewFeature.Models;" also in scope, an unqualified "Task" matches both. Fully
             // qualifying only this one non-generic usage resolves it without an alias.
             Func<System.Threading.Tasks.Task> saveChangesAsync,
-            ILogger logger)
+            ILogger logger,
+            // Optional: lets a caller read another sheet of the same workbook (a lookup table
+            // shipped beside the data) before the rows are processed, without opening the file twice.
+            Action<IXLWorkbook>? onWorkbookOpened = null)
         {
             var result = new ExcelImportResultDto();
 
@@ -205,6 +208,8 @@ namespace NewFeature.Services.ExcelImport
                     result.Message = "الملف المرفوع لا يحتوي على أي ورقة عمل.";
                     return result;
                 }
+
+                onWorkbookOpened?.Invoke(workbook);
 
                 // A definition that names its sheet must find that sheet; anything else reads the
                 // first one, which is what every single-sheet department template relies on.
