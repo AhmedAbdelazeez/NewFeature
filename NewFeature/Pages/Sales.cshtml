@@ -1,78 +1,71 @@
 @page
 @model NewFeature.Pages.SalesModel
+@using NewFeature.Pages.Shared
+@using NewFeature.Services.ExcelImport
 @{
-    ViewData["Title"] = "إدارة المبيعات";
+    ViewData["Title"] = "إدارة المبيعات - رفع البيانات";
 }
 
-@* The Sales department's entry point. Sales keeps three separate files on three separate clocks,
-   so each one has its own page (template download, upload, records): the customer roster once a
-   year, the fleet capacity when the fleet changes, and the daily operations every day. The KPIs
-   computed from them are shown on the executive dashboard, never here. *@
+@* Sales in the ERP is data entry only: AX's rent order lines ("Sales: rent orders"). Every KPI
+   computed from them is shown on the executive dashboard. *@
+@{
+    var landing = new DepartmentUploadLanding
+    {
+        Title = "إدارة المبيعات",
+        Subtitle = "رفع بنود أوامر الإيجار من AX (أو ملف حزمة المؤشرات كما هو). الرفع يستبدل بنود الفترة (تاريخ التنفيذ) التي يغطيها الملف، والمؤشرات تظهر في لوحة المؤشرات التنفيذية.",
+        Icon = "bi-graph-up-arrow",
+        TemplateUrl = "/api/sales-orders/template",
+        UploadUrl = "/api/sales-orders/bulk-upload",
+        Sheets = new[] { DepartmentTemplates.SalesOrders }
+    };
+}
+<partial name="_DepartmentUploadLanding" model="landing" />
 
-<div class="py-4">
-    <div class="mb-4">
-        <h1 class="display-6 fw-extrabold glow-text mb-1" style="font-family: var(--font-outfit);">
-            <i class="bi bi-graph-up-arrow me-2"></i>إدارة المبيعات
-        </h1>
-        <p class="text-muted fs-6 mb-0">
-            اختر الملف الذي تريد رفعه. لكل ملف صفحة خاصة فيها تحميل النموذج ورفعه وسجل البيانات مع الإضافة والتعديل والحذف.
-        </p>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-md-4">
-            <a href="/SalesCustomers" class="text-decoration-none">
-                <div class="glass-card p-4 h-100 d-flex flex-column">
-                    <div class="text-muted small fw-bold mb-2">مرة كل سنة</div>
-                    <h5 class="fw-bold mb-2"><i class="bi bi-people me-2"></i>قائمة العملاء</h5>
-                    <p class="text-muted small flex-grow-1">
-                        عملاء السنة المالية: رقم الحساب، الاسم، فئة العميل، العملة. اسم الورقة هو السنة (مثل 2026)،
-                        ورفع نفس السنة مرة أخرى يستبدلها ولا يكررها.
-                    </p>
-                    <span class="btn btn-neon btn-sm align-self-start">فتح الصفحة <i class="bi bi-arrow-left ms-1"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4">
-            <a href="/SalesFleet" class="text-decoration-none">
-                <div class="glass-card p-4 h-100 d-flex flex-column">
-                    <div class="text-muted small fw-bold mb-2">عند تغيّر الأسطول</div>
-                    <h5 class="fw-bold mb-2"><i class="bi bi-bus-front me-2"></i>الطاقة الاستيعابية للأسطول</h5>
-                    <p class="text-muted small flex-grow-1">
-                        أنواع الحافلات وعددها ومقاعدها. النموذج يُحمَّل مُعبأً بالأسطول الحالي، عدّل الأعداد وارفعه
-                        فيستبدل البيانات السابقة بالكامل.
-                    </p>
-                    <span class="btn btn-neon btn-sm align-self-start">فتح الصفحة <i class="bi bi-arrow-left ms-1"></i></span>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-md-4">
-            <a href="/SalesOperations" class="text-decoration-none">
-                <div class="glass-card p-4 h-100 d-flex flex-column">
-                    <div class="text-muted small fw-bold mb-2">كل يوم</div>
-                    <h5 class="fw-bold mb-2"><i class="bi bi-calendar-check me-2"></i>التشغيل اليومي</h5>
-                    <p class="text-muted small flex-grow-1">
-                        أوامر الإيجار لكل يوم: العميل، الاتجاه، عدد الحافلات المطلوبة والمجدولة.
-                        رفع نفس اليوم مرة أخرى يستبدل بياناته فقط.
-                    </p>
-                    <span class="btn btn-neon btn-sm align-self-start">فتح الصفحة <i class="bi bi-arrow-left ms-1"></i></span>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    @* For whoever still keeps the three sheets together in one workbook. *@
-    <div class="glass-card p-3 mt-4 small d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div>
-            <i class="bi bi-info-circle me-1"></i>
-            لديك الملف المجمّع (العملاء + الأسطول + التشغيل في ملف واحد)؟ يمكنك رفعه مرة واحدة وسيتم توزيع كل ورقة على صفحتها.
-        </div>
-        <input type="file" id="salesCombinedFile" class="d-none" accept=".xlsx,.xls"
-               onchange="rawahelExcelUpload(event, '/api/sales/upload')">
-        <button class="btn btn-neon-outline btn-sm" onclick="document.getElementById('salesCombinedFile').click()">
-            <i class="bi bi-files me-1"></i> رفع الملف المجمّع
-        </button>
-    </div>
+<!-- Records: the uploaded order lines, with add / edit / delete -->
+<div class="mb-5">
+    <h5 class="fw-bold mb-3"><i class="bi bi-table me-2"></i>بنود أوامر الإيجار</h5>
+    <div id="crud-orders"></div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const f = RawahelCrud.format;
+            RawahelCrud.mount({
+                el: '#crud-orders',
+                itemName: 'بند',
+                listUrl: '/api/sales-orders/records',
+                createUrl: '/api/sales-orders/records',
+                itemUrl: id => '/api/sales-orders/records/' + id,
+                dateFilter: true,
+                searchPlaceholder: 'بحث برقم الأمر أو العميل أو المسار أو نوع البيع...',
+                columns: [
+                    { key: 'deliveryDate', label: 'تاريخ التنفيذ', format: v => f.date(v) },
+                    { key: 'rentOrderNo', label: 'أمر الإيجار', format: v => '<strong>' + f.esc(v) + '</strong>' },
+                    { key: 'customerName', label: 'العميل', format: (v, r) => f.esc(v || '') + '<div class="small text-muted">' + f.esc(r.customerCode) + '</div>' },
+                    { key: 'directionName', label: 'المسار', format: (v, r) => f.esc(v || '') + (r.direction ? '<div class="small text-muted">' + f.esc(r.direction) + '</div>' : '') },
+                    { key: 'quantity', label: 'المطلوبة', format: v => f.number(v, 0) },
+                    { key: 'completedBuses', label: 'المنفذة', format: v => f.number(v, 0) },
+                    { key: 'amount', label: 'المبلغ (ر.س)', format: v => f.number(v, 2) },
+                    { key: 'lineStatus', label: 'الحالة' },
+                    { key: 'salesPool', label: 'نوع البيع' }
+                ],
+                fields: [
+                    { key: 'deliveryDate', label: 'DELV. Date (تاريخ التنفيذ)', type: 'date', required: true, col: 4 },
+                    { key: 'rentOrderNo', label: 'Rent Order NO. (رقم أمر الإيجار)', required: true, col: 4 },
+                    { key: 'customerCode', label: 'Customer (رقم العميل، XX للداخلي)', required: true, col: 4 },
+                    { key: 'customerName', label: 'Customer name (اسم العميل)', col: 6 },
+                    { key: 'salesPool', label: 'Sales pool (نوع البيع)', col: 3 },
+                    { key: 'lineStatus', label: 'Line status (حالة البند)', type: 'select', col: 3,
+                      options: [{ value: 'Invoiced', label: 'Invoiced (مفوتر)' }, { value: 'Open order', label: 'Open order (غير مفوتر)' }] },
+                    { key: 'direction', label: 'Direction (رمز المسار)', col: 4 },
+                    { key: 'directionName', label: 'Direction Name (اسم المسار)', col: 8 },
+                    { key: 'adult', label: 'Adult (البالغون)', type: 'number', col: 3 },
+                    { key: 'quantity', label: 'Quantity (الحافلات المطلوبة)', type: 'number', col: 3 },
+                    { key: 'completedBuses', label: 'Completed bus QTY (الحافلات المنفذة)', type: 'number', col: 3 },
+                    { key: 'amount', label: 'Amount (excl. VAT) (المبلغ بدون ضريبة)', type: 'number', col: 3 }
+                ]
+            });
+        })();
+    </script>
+}

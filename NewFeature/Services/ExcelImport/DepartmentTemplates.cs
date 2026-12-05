@@ -326,6 +326,57 @@ namespace NewFeature.Services.ExcelImport
             }
         };
 
+        // ─────────── Sales: AX rent order lines ───────────
+        // The "Data" sheet of Rawahel's Sales KPI package ("Sales: rent orders"), read as-is.
+        public const string OrderDeliveryDate = "deliveryDate";
+        public const string OrderRentOrderNo = "rentOrderNo";
+        public const string OrderCustomer = "customerCode";
+        public const string OrderCustomerName = "customerName";
+        public const string OrderDirection = "direction";
+        public const string OrderDirectionName = "directionName";
+        public const string OrderAdult = "adult";
+        public const string OrderQuantity = "quantity";
+        public const string OrderCompletedBuses = "completedBuses";
+        public const string OrderAmount = "amount";
+        public const string OrderLineStatus = "lineStatus";
+        public const string OrderSalesPool = "salesPool";
+
+        public static ExcelTemplateDefinition SalesOrders { get; } = new()
+        {
+            TemplateName = "بنود أوامر الإيجار (المبيعات) من AX",
+            SheetNameAliases = new[] { "Data", "Sales", "Rent orders" },
+            SheetDisplayName = "Data",
+            AllowFirstSheetFallback = true,
+            IdentityColumnKey = OrderRentOrderNo,
+            Columns = new List<ExcelColumnDefinition>
+            {
+                new() { Key = OrderDeliveryDate, DisplayName = "DELV. Date (تاريخ التنفيذ)", Required = true,
+                        HeaderAliases = new[] { "DELV. Date", "Delivery date", "تاريخ التنفيذ" } },
+                new() { Key = OrderRentOrderNo, DisplayName = "Rent Order NO. (رقم أمر الإيجار)", Required = true,
+                        HeaderAliases = new[] { "Rent Order NO.", "Rent order", "رقم أمر الإيجار" } },
+                new() { Key = OrderCustomer, DisplayName = "Customer (رقم العميل)", Required = true,
+                        HeaderAliases = new[] { "Customer", "رقم العميل" } },
+                new() { Key = OrderCustomerName, DisplayName = "Customer name (اسم العميل)",
+                        HeaderAliases = new[] { "Customer name", "اسم العميل" } },
+                new() { Key = OrderDirection, DisplayName = "Direction (رمز المسار)",
+                        HeaderAliases = new[] { "Direction", "رمز المسار" } },
+                new() { Key = OrderDirectionName, DisplayName = "Direction Name (اسم المسار)",
+                        HeaderAliases = new[] { "Direction Name", "اسم المسار" } },
+                new() { Key = OrderAdult, DisplayName = "Adult (البالغون)",
+                        HeaderAliases = new[] { "Adult", "البالغون" } },
+                new() { Key = OrderQuantity, DisplayName = "Quantity (الحافلات المطلوبة)",
+                        HeaderAliases = new[] { "Quantity", "الحافلات المطلوبة" } },
+                new() { Key = OrderCompletedBuses, DisplayName = "Completed bus QTY (الحافلات المنفذة)",
+                        HeaderAliases = new[] { "Completed bus QTY", "Completed buses", "الحافلات المنفذة" } },
+                new() { Key = OrderAmount, DisplayName = "Amount (excl. VAT) (المبلغ بدون ضريبة)", Required = true,
+                        HeaderAliases = new[] { "Amount (excl. VAT)", "Amount", "المبلغ بدون ضريبة" } },
+                new() { Key = OrderLineStatus, DisplayName = "Line status (حالة البند)",
+                        HeaderAliases = new[] { "Line status", "حالة البند" } },
+                new() { Key = OrderSalesPool, DisplayName = "Sales pool (نوع البيع)",
+                        HeaderAliases = new[] { "Sales pool", "نوع البيع" } }
+            }
+        };
+
         // ─────────── Finance: two templates, the account tree and the monthly figures ───────────
         // The chart of accounts (COA) is reference data that changes a few times a year; the trial
         // balance arrives every month. They are uploaded as two separate files for exactly that

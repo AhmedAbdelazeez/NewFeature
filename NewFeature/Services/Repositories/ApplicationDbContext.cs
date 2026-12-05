@@ -75,6 +75,7 @@ namespace NewFeature.Services.Repositories
 
         // Maintenance Department - AX project item journal (parts and materials) lines
         public DbSet<MaintenancePartLine> MaintenancePartLines { get; set; } = null!;
+        public DbSet<SalesOrderLine> SalesOrderLines { get; set; } = null!;
 
         // Finance Department - the approved single template's two data sheets
         public DbSet<ChartOfAccount> ChartOfAccounts { get; set; } = null!;
@@ -218,6 +219,18 @@ namespace NewFeature.Services.Repositories
                 e.HasIndex(l => l.Date);
                 e.HasIndex(l => l.WorkOrder);
                 e.HasIndex(l => l.ObjectCode);
+            });
+
+            modelBuilder.Entity<SalesOrderLine>(e =>
+            {
+                e.Property(l => l.Adult).HasPrecision(18, 3);
+                e.Property(l => l.Quantity).HasPrecision(18, 3);
+                e.Property(l => l.CompletedBuses).HasPrecision(18, 3);
+                e.Property(l => l.Amount).HasPrecision(18, 2);
+                e.Property(l => l.DeliveryDate).HasColumnType("date");
+                e.HasIndex(l => l.DeliveryDate);
+                e.HasIndex(l => l.RentOrderNo);
+                e.HasIndex(l => l.CustomerCode);
             });
 
             modelBuilder.Entity<FinanceBudget>()
