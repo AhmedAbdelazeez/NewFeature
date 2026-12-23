@@ -1,0 +1,1778 @@
+{
+  "NewFeature/Areas/Identity/Pages/Account/Login.cshtml": {
+    "mtime": 1794135233.5091739,
+    "seen": 1794135247.6602266,
+    "ast_hash": "6c96288c80d317d85f1d1dcfca2c54bb",
+    "semantic_hash": ""
+  },
+  "NewFeature/Areas/Identity/Pages/Account/Login.cshtml.cs": {
+    "mtime": 1794135233.535174,
+    "seen": 1794135247.6602314,
+    "ast_hash": "7136982b68296162f2c535e72b00aab7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Areas/Identity/Pages/Account/Logout.cshtml": {
+    "mtime": 1794135233.5461738,
+    "seen": 1794135247.6602335,
+    "ast_hash": "b566db0137d9d55ebd7f6ed36401562c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Areas/Identity/Pages/Account/Logout.cshtml.cs": {
+    "mtime": 1794135233.561174,
+    "seen": 1794135247.6602352,
+    "ast_hash": "e9965252f01a2229fb5a3fadee0bc28b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Areas/Identity/Pages/_ViewImports.cshtml": {
+    "mtime": 1794135233.5931737,
+    "seen": 1794135247.6602366,
+    "ast_hash": "f02d5709f584d575ebabfae5c0950aae",
+    "semantic_hash": ""
+  },
+  "NewFeature/Areas/Identity/Pages/_ViewStart.cshtml": {
+    "mtime": 1794135233.6311738,
+    "seen": 1794135247.660238,
+    "ast_hash": "c88a7cc37c64c075f10df93b73761066",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/ClientsController.cs": {
+    "mtime": 1794135233.6771739,
+    "seen": 1794135247.66024,
+    "ast_hash": "2ccd4f3790275221aec322bf13a45f1b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/CommercialController.cs": {
+    "mtime": 1794135233.6881738,
+    "seen": 1794135247.6602414,
+    "ast_hash": "24cfe2f91e5841eb29b6eb866596efcc",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/ComplianceApiController.cs": {
+    "mtime": 1794135233.712174,
+    "seen": 1794135247.6602433,
+    "ast_hash": "195a304fa173e2734344194860979c15",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/DashboardApiController.cs": {
+    "mtime": 1794135233.7201738,
+    "seen": 1794135247.6602445,
+    "ast_hash": "5910309f8fdf3ddd9f1712e0a2c0ba1f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/EmployeesController.cs": {
+    "mtime": 1794135233.745174,
+    "seen": 1794135247.6602461,
+    "ast_hash": "b84daaefa57edfd42a188baeb8e2fbeb",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/FinanceController.cs": {
+    "mtime": 1794135233.7601738,
+    "seen": 1794135247.6602478,
+    "ast_hash": "a144572bd5bf9fd2d4f68a16c7797f39",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/HseController.cs": {
+    "mtime": 1794135233.7701738,
+    "seen": 1794135247.6602492,
+    "ast_hash": "20bae5cda225c33338720c059d858eb3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/ItController.cs": {
+    "mtime": 1794135233.7791739,
+    "seen": 1794135247.6602507,
+    "ast_hash": "aceec83883d755d4336fb3d5bce05355",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/MaintenanceController.cs": {
+    "mtime": 1794135233.791174,
+    "seen": 1794135247.6602519,
+    "ast_hash": "09c0399993d66638a53597267c3b9f8b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/MilestonesController.cs": {
+    "mtime": 1794135233.8061738,
+    "seen": 1794135247.6602535,
+    "ast_hash": "c0b13df33ec9e00f019a78aada3b5b0c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/MohuBusinessApiController.cs": {
+    "mtime": 1794135233.8291738,
+    "seen": 1794135247.6602547,
+    "ast_hash": "994e41a3f25ea6aeab98d74434a0b816",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/MohuStandardsApiController.cs": {
+    "mtime": 1794135233.8551738,
+    "seen": 1794135247.6602561,
+    "ast_hash": "e6fc3f97f2c64652924e30a50ee715e8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/OperationalAuditsController.cs": {
+    "mtime": 1794135233.877174,
+    "seen": 1794135247.6602578,
+    "ast_hash": "7af72bac52bcf49f5bfe331a96bb4d67",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/OperationsController.cs": {
+    "mtime": 1794135233.9011738,
+    "seen": 1794135247.6602592,
+    "ast_hash": "2d2c0f64904745c16ae0ef41fde98462",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/ProcurementController.cs": {
+    "mtime": 1794135233.926174,
+    "seen": 1794135247.6602607,
+    "ast_hash": "fc6d0e4e5757ac92c95353c99dc77092",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/ProjectsController.cs": {
+    "mtime": 1794135233.949174,
+    "seen": 1794135247.660262,
+    "ast_hash": "265061775328a6e074064f1f02f535f1",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/RoutesController.cs": {
+    "mtime": 1794135233.9731739,
+    "seen": 1794135247.6602666,
+    "ast_hash": "9b7a459292b330b852cd7551f452221e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/SalesController.cs": {
+    "mtime": 1794135233.995174,
+    "seen": 1794135247.6602683,
+    "ast_hash": "03d18cd8f81d5c8c24278c24d30d888d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/StrategyController.cs": {
+    "mtime": 1794135234.0191739,
+    "seen": 1794135247.6602695,
+    "ast_hash": "230f9440dafccfb24f54e908e54cefae",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/TasksController.cs": {
+    "mtime": 1794135234.0571737,
+    "seen": 1794135247.660271,
+    "ast_hash": "6370ac3e95b4ac79a999284407162013",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/TourismController.cs": {
+    "mtime": 1794135234.0691738,
+    "seen": 1794135247.6602724,
+    "ast_hash": "513f114d2c4d501d1535d4785e60674e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/TripsController.cs": {
+    "mtime": 1794135234.0771737,
+    "seen": 1794135247.6602736,
+    "ast_hash": "c440d913936a7a280f3cbb84fddedfc3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/UsersController.cs": {
+    "mtime": 1794135234.0861738,
+    "seen": 1794135247.660275,
+    "ast_hash": "ff70efc97d1f8430576148cf81ca5213",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/VehiclesController.cs": {
+    "mtime": 1794135234.094174,
+    "seen": 1794135247.6602764,
+    "ast_hash": "5eb5269abe5a640839bc4cf1cfa20b92",
+    "semantic_hash": ""
+  },
+  "NewFeature/Controllers/WarehouseController.cs": {
+    "mtime": 1794135234.127174,
+    "seen": 1794135247.660278,
+    "ast_hash": "516c73ee9114fbc3f887a59aa93f85b8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260704103439_InitialCreateSqlServer.Designer.cs": {
+    "mtime": 1794135234.2661738,
+    "seen": 1794135247.6602795,
+    "ast_hash": "c66c068637f8fe9e79f4d38526e1ff1e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260704103439_InitialCreateSqlServer.cs": {
+    "mtime": 1794135234.2571738,
+    "seen": 1794135247.6602812,
+    "ast_hash": "988af7de5f26a40c141477d3d926741d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260708182916_AddComplianceTables.Designer.cs": {
+    "mtime": 1794135234.295174,
+    "seen": 1794135247.6602824,
+    "ast_hash": "d951134464cd49d41f838cf48a30f326",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260708182916_AddComplianceTables.cs": {
+    "mtime": 1794135234.2771738,
+    "seen": 1794135247.6602838,
+    "ast_hash": "51e3234bb90cadeb5258e4791f579b3d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260712083449_AddOperationalAudits.Designer.cs": {
+    "mtime": 1794135234.3431737,
+    "seen": 1794135247.6602852,
+    "ast_hash": "01f481c0a55e606df6058f93e30efc2f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260712083449_AddOperationalAudits.cs": {
+    "mtime": 1794135234.318174,
+    "seen": 1794135247.6602867,
+    "ast_hash": "1f871de7adc1fe6e823e324cca1c3d63",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260712200607_AddHrService.Designer.cs": {
+    "mtime": 1794135234.3851738,
+    "seen": 1794135247.6602883,
+    "ast_hash": "9e91f77f4ef2ccf7ca0660775d2e82f0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260712200607_AddHrService.cs": {
+    "mtime": 1794135234.3701737,
+    "seen": 1794135247.6602898,
+    "ast_hash": "7ed0d5d8d0f0977145be7f1102312f98",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260713184746_AddItAndHseServices.Designer.cs": {
+    "mtime": 1794135234.4041739,
+    "seen": 1794135247.660291,
+    "ast_hash": "42118a5f76b4dc4507127b616018a8ed",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260713184746_AddItAndHseServices.cs": {
+    "mtime": 1794135234.3941739,
+    "seen": 1794135247.6602926,
+    "ast_hash": "c93b20c40408454cba7efd3e7b25a5be",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260713193722_UpdateItHseBilingual.Designer.cs": {
+    "mtime": 1794135234.4321737,
+    "seen": 1794135247.6602938,
+    "ast_hash": "74aa1eb8f872531c2e55741da219dafd",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260713193722_UpdateItHseBilingual.cs": {
+    "mtime": 1794135234.4191737,
+    "seen": 1794135247.6602955,
+    "ast_hash": "8eaf476a8188aa8b514f4fba5f3e967f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260714181159_AddProcurementAndStrategy.Designer.cs": {
+    "mtime": 1794135234.4771738,
+    "seen": 1794135247.6602974,
+    "ast_hash": "c51ddde6da53e0097284f2b77f4bb775",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260714181159_AddProcurementAndStrategy.cs": {
+    "mtime": 1794135234.4401739,
+    "seen": 1794135247.6602993,
+    "ast_hash": "a5c76a9f63b286257b768b8f139be764",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260715174251_AddFinanceAndCommercial.Designer.cs": {
+    "mtime": 1794135234.5061738,
+    "seen": 1794135247.6603007,
+    "ast_hash": "8039997492d2f32196e74adea862a219",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260715174251_AddFinanceAndCommercial.cs": {
+    "mtime": 1794135234.4861739,
+    "seen": 1794135247.6603022,
+    "ast_hash": "c731fb600eb0b0cc8154920bfc4c8c8a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260716150611_AddTourismAndOperations.Designer.cs": {
+    "mtime": 1794135234.5261738,
+    "seen": 1794135247.6603036,
+    "ast_hash": "310754344f8e6c2db50af5069ee5adc8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260716150611_AddTourismAndOperations.cs": {
+    "mtime": 1794135234.515174,
+    "seen": 1794135247.6603048,
+    "ast_hash": "f2289023e100a657132be3c58d9b90be",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260720095255_MakeLicensePlateUnique.Designer.cs": {
+    "mtime": 1794135234.5461738,
+    "seen": 1794135247.6603065,
+    "ast_hash": "4efac658a8d2cc065099b1920b9445be",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260720095255_MakeLicensePlateUnique.cs": {
+    "mtime": 1794135234.5371737,
+    "seen": 1794135247.660308,
+    "ast_hash": "b911fa92b4d5953889c91bec136c8b2c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260721175919_AddDepartmentToUser.Designer.cs": {
+    "mtime": 1794135234.5701737,
+    "seen": 1794135247.6603093,
+    "ast_hash": "ee6a39204f36f818d256725ee707b4f4",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260721175919_AddDepartmentToUser.cs": {
+    "mtime": 1794135234.5601737,
+    "seen": 1794135247.6603105,
+    "ast_hash": "13f53fda828d94889661ab0579c83de3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260727164633_AddMohuStandardsKpis.Designer.cs": {
+    "mtime": 1794135234.591174,
+    "seen": 1794135247.6603122,
+    "ast_hash": "1742be959138c7e888a3b7fa9351946d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260727164633_AddMohuStandardsKpis.cs": {
+    "mtime": 1794135234.5801737,
+    "seen": 1794135247.6603134,
+    "ast_hash": "813659be659df8481b2ad0f90073af42",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260727170055_AddMohuBusinessModels.Designer.cs": {
+    "mtime": 1794135234.6101737,
+    "seen": 1794135247.6603148,
+    "ast_hash": "66fc72dbec0c9741029f461b49cc699c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260727170055_AddMohuBusinessModels.cs": {
+    "mtime": 1794135234.6001737,
+    "seen": 1794135247.6603165,
+    "ast_hash": "0ad28f00eaa634c9dd3175a319a82eaa",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260821153358_AddMaintenanceAndParts.Designer.cs": {
+    "mtime": 1794135234.640174,
+    "seen": 1794135247.660318,
+    "ast_hash": "cd26d6712d0787ed884594da9c5490ce",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260821153358_AddMaintenanceAndParts.cs": {
+    "mtime": 1794135234.6241739,
+    "seen": 1794135247.6603193,
+    "ast_hash": "5d385f6961a3d209d526b6d9bfc4350b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260822190000_AddTripOperationalFields.Designer.cs": {
+    "mtime": 1794135234.6691737,
+    "seen": 1794135247.6603208,
+    "ast_hash": "d85ebf5b427b6b3a706387ab4bfb24d7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260822190000_AddTripOperationalFields.cs": {
+    "mtime": 1794135234.6571739,
+    "seen": 1794135247.660322,
+    "ast_hash": "8b88fc8d170e7d5268cc035a86875c09",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260822200000_AddBreakdownLocation.cs": {
+    "mtime": 1794135234.6791737,
+    "seen": 1794135247.6603236,
+    "ast_hash": "f86f2c664a320253d9fb535b0ef112bf",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260823120000_AddSalesDepartment.cs": {
+    "mtime": 1794135234.6881738,
+    "seen": 1794135247.660325,
+    "ast_hash": "dda39c728e72adbfc8862d11bdde15fa",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260824120000_AddVehicleMileage.cs": {
+    "mtime": 1794135234.7041738,
+    "seen": 1794135247.6603267,
+    "ast_hash": "c92d0c1ac746ff281f66a07c851f756a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260824130000_ExtendVehicleFleetData.cs": {
+    "mtime": 1794135234.7151737,
+    "seen": 1794135247.660328,
+    "ast_hash": "f08129d0835da5d8af18641b7aac31a7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260826205026_AddOfficialDriversAndRouteScheduleRequests.Designer.cs": {
+    "mtime": 1794135234.7451737,
+    "seen": 1794135247.6603296,
+    "ast_hash": "48e4550fdb0f52730c61f632c5705c25",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260826205026_AddOfficialDriversAndRouteScheduleRequests.cs": {
+    "mtime": 1794135234.7231739,
+    "seen": 1794135247.6603308,
+    "ast_hash": "cd71697fa60994418a44a275d7d56680",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260920213013_AddSingleTemplateDepartmentTables.Designer.cs": {
+    "mtime": 1794135234.7811737,
+    "seen": 1794135247.6603322,
+    "ast_hash": "f8dd0e18b6671b2c5023f87dab0c6830",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260920213013_AddSingleTemplateDepartmentTables.cs": {
+    "mtime": 1794135234.755174,
+    "seen": 1794135247.6603339,
+    "ast_hash": "9ed671d027d58485920b8d70dc52e074",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260921120000_AddMaintenanceWorkOrderListIndexes.cs": {
+    "mtime": 1794135234.7921739,
+    "seen": 1794135247.660335,
+    "ast_hash": "d99a3e695c32f1b8dd232e36debfa6ce",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260926092402_AddFinanceBranchAndDebitCredit.Designer.cs": {
+    "mtime": 1794135234.8251739,
+    "seen": 1794135247.6603367,
+    "ast_hash": "0204ec36de6665c2612a0a41d74cc5bf",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260926092402_AddFinanceBranchAndDebitCredit.cs": {
+    "mtime": 1794135234.8011737,
+    "seen": 1794135247.660338,
+    "ast_hash": "69a01e365d6e8e0da50700b8be7d07d5",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260926115532_AddRouteCode.Designer.cs": {
+    "mtime": 1794135234.8581738,
+    "seen": 1794135247.6603394,
+    "ast_hash": "c7cd4c45a098e19b59454c34608287e2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/20260926115532_AddRouteCode.cs": {
+    "mtime": 1794135234.834174,
+    "seen": 1794135247.660341,
+    "ast_hash": "f7245960f386ba50a7a3e4a890cb19f6",
+    "semantic_hash": ""
+  },
+  "NewFeature/Migrations/ApplicationDbContextModelSnapshot.cs": {
+    "mtime": 1794135234.8681738,
+    "seen": 1794135247.6603425,
+    "ast_hash": "2e0935aad64e880b36e71f46e3fd9c96",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ApplicationUser.cs": {
+    "mtime": 1794135234.8801737,
+    "seen": 1794135247.6603441,
+    "ast_hash": "4b22ea1b383391a25776ce1de4cf233f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ChartOfAccount.cs": {
+    "mtime": 1794135234.9031737,
+    "seen": 1794135247.6603456,
+    "ast_hash": "323f0f40b901560556936c9f14b7dd3a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Client.cs": {
+    "mtime": 1794135234.9181738,
+    "seen": 1794135247.660347,
+    "ast_hash": "6024e859dd67ab94a6afe91fa46d5bdb",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ClientContact.cs": {
+    "mtime": 1794135234.9381738,
+    "seen": 1794135247.6603484,
+    "ast_hash": "adcca3db89e4c32d8a89d581c0c2d865",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/CommercialContract.cs": {
+    "mtime": 1794135234.9621737,
+    "seen": 1794135247.6603498,
+    "ast_hash": "3ce5300c5aa48467fb423f9db596a0af",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/CommercialDtos.cs": {
+    "mtime": 1794135234.992174,
+    "seen": 1794135247.6603515,
+    "ast_hash": "6aa43f3afa1023d345464eb8902e4103",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/CommercialLead.cs": {
+    "mtime": 1794135235.0051737,
+    "seen": 1794135247.6603527,
+    "ast_hash": "03b7d559850e6245baeea330ca7a0b59",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ComplianceDtos.cs": {
+    "mtime": 1794135235.025174,
+    "seen": 1794135247.6603544,
+    "ast_hash": "287af9a2cd3731b66c155eb4f22ebed7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Contract.cs": {
+    "mtime": 1794135235.0491738,
+    "seen": 1794135247.6603556,
+    "ast_hash": "bbddad83d50efd0468468ba2e795c0fd",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ContractItem.cs": {
+    "mtime": 1794135235.0631738,
+    "seen": 1794135247.6603572,
+    "ast_hash": "149a596358040326f05e56d22036b0bc",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/CrudResult.cs": {
+    "mtime": 1794135235.0751739,
+    "seen": 1794135247.6603584,
+    "ast_hash": "2be7f71cc1410ea0052250e00bd85dd3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/DTOs.cs": {
+    "mtime": 1794135235.1341739,
+    "seen": 1794135247.6603608,
+    "ast_hash": "07b7420d6726459eb5d2a3da00995ab2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/DashboardSummaryDto.cs": {
+    "mtime": 1794135235.0881739,
+    "seen": 1794135247.6603622,
+    "ast_hash": "8affd7f38ec586b8a6fd02d69f8931e7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Department.cs": {
+    "mtime": 1794135235.1211739,
+    "seen": 1794135247.6603637,
+    "ast_hash": "2e1a7d019a38bf2650fb8284945d255e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Employee.cs": {
+    "mtime": 1794135235.147174,
+    "seen": 1794135247.660365,
+    "ast_hash": "5d63bc9a5f6316f35e320b8c2904dbe7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/EmployeeDtos.cs": {
+    "mtime": 1794135235.1591737,
+    "seen": 1794135247.6603665,
+    "ast_hash": "1e9e017db50c5f561a508cd71a03e101",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/EmployeeEvaluation.cs": {
+    "mtime": 1794135235.1721737,
+    "seen": 1794135247.660368,
+    "ast_hash": "003962632540c54838f729324a2fdc7a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Enums.cs": {
+    "mtime": 1794135235.1861737,
+    "seen": 1794135247.6603694,
+    "ast_hash": "8f0bfdeaecb8ce43971b043bdb9e784d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ExcelImportResultDto.cs": {
+    "mtime": 1794135235.2001739,
+    "seen": 1794135247.6603708,
+    "ast_hash": "b5147d14570993e511f108aef0a984d1",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/FinanceAccountBalance.cs": {
+    "mtime": 1794135235.2121737,
+    "seen": 1794135247.6603723,
+    "ast_hash": "6e7bbe9d6728c088a0185365db392b80",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/FinanceBudget.cs": {
+    "mtime": 1794135235.2251737,
+    "seen": 1794135247.6603734,
+    "ast_hash": "2018e2b39ac2c956b5bb3ea0c3480838",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/FinanceDtos.cs": {
+    "mtime": 1794135235.2381737,
+    "seen": 1794135247.660375,
+    "ast_hash": "fd4dde753bc86533edf35315994c311b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/FinanceTransaction.cs": {
+    "mtime": 1794135235.2511737,
+    "seen": 1794135247.6603765,
+    "ast_hash": "cee9775337b462613ebb4d0864a68519",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/FleetKpisDto.cs": {
+    "mtime": 1794135235.2601738,
+    "seen": 1794135247.6603777,
+    "ast_hash": "7fe27a6bbeb4f9deeb4f752c3b4848da",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/HseDtos.cs": {
+    "mtime": 1794135235.2711737,
+    "seen": 1794135247.6603794,
+    "ast_hash": "073d5f87eb50df568a7cf22dc38c1d18",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/HseIncident.cs": {
+    "mtime": 1794135235.2841737,
+    "seen": 1794135247.6603806,
+    "ast_hash": "1f30976b9515602b7a1c3c0efe5656df",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/HseInspection.cs": {
+    "mtime": 1794135235.298174,
+    "seen": 1794135247.6603823,
+    "ast_hash": "d5487ae573e768adb9b19fbcbe0c4544",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ImprovementAction.cs": {
+    "mtime": 1794135235.3061738,
+    "seen": 1794135247.6603835,
+    "ast_hash": "e2a63a5f69c4540a660c533252591a32",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/InternalAudit.cs": {
+    "mtime": 1794135235.3171737,
+    "seen": 1794135247.6603851,
+    "ast_hash": "de095f8f14c6a1777ed0cc133101f6b0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/InventoryItem.cs": {
+    "mtime": 1794135235.331174,
+    "seen": 1794135247.6603863,
+    "ast_hash": "a8ddde8a1bd06acbda598cd02069c024",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ItDtos.cs": {
+    "mtime": 1794135235.344174,
+    "seen": 1794135247.6603878,
+    "ast_hash": "e9874f4362fa4490daa5c8ea940e009f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ItSystem.cs": {
+    "mtime": 1794135235.3571737,
+    "seen": 1794135247.6603892,
+    "ast_hash": "b3a350cf8a317e0ec86cb6b6f423206e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ItTicket.cs": {
+    "mtime": 1794135235.3651738,
+    "seen": 1794135247.6603904,
+    "ast_hash": "20f86299efa135a17d399a4b55020ec5",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MaintenanceDtos.cs": {
+    "mtime": 1794135235.3881738,
+    "seen": 1794135247.660392,
+    "ast_hash": "5ab645d11d9296d116a870e250d637a2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MaintenanceWorkOrder.cs": {
+    "mtime": 1794135235.3961737,
+    "seen": 1794135247.6603932,
+    "ast_hash": "d4b6111ccf03310008ddd8890c82e587",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MohuBusinessDtos.cs": {
+    "mtime": 1794135235.4151738,
+    "seen": 1794135247.6603944,
+    "ast_hash": "f4c010aec8b9701b54c59f331beddc95",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MohuBusinessModels.cs": {
+    "mtime": 1794135235.4241738,
+    "seen": 1794135247.660396,
+    "ast_hash": "bcb5f2483c3cafc418aa3c91ad33b906",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MohuKpiDto.cs": {
+    "mtime": 1794135235.4351737,
+    "seen": 1794135247.6603975,
+    "ast_hash": "de1bc0845ad8f883974ebe905711cdb4",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/MohuStandardKpi.cs": {
+    "mtime": 1794135235.443174,
+    "seen": 1794135247.660399,
+    "ast_hash": "184f00ad9ce7cdfcf9cd2e57250b95f0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OfficialDriver.cs": {
+    "mtime": 1794135235.479174,
+    "seen": 1794135247.6604004,
+    "ast_hash": "049f6b4ca69911d671f661f2b9964f6e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationalAudit.cs": {
+    "mtime": 1794135235.4901738,
+    "seen": 1794135247.6604016,
+    "ast_hash": "e09d29b886f0e8b817d959a6ef893a15",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationalAuditDtos.cs": {
+    "mtime": 1794135235.5071738,
+    "seen": 1794135247.6604033,
+    "ast_hash": "1a980dbda608edcbb4ad0a0a48458f41",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationsDailyPlan.cs": {
+    "mtime": 1794135235.5191739,
+    "seen": 1794135247.6604044,
+    "ast_hash": "0730cda1eb8232d24aeecc0e67ddcb7b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationsDispatchRecord.cs": {
+    "mtime": 1794135235.5291739,
+    "seen": 1794135247.660406,
+    "ast_hash": "aab8ae624477519b66906d2cab317f7e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationsDtos.cs": {
+    "mtime": 1794135235.5381737,
+    "seen": 1794135247.6604075,
+    "ast_hash": "50112bb40e4d293ea9cc7ba7d6946b76",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/OperationsIncident.cs": {
+    "mtime": 1794135235.5611737,
+    "seen": 1794135247.660409,
+    "ast_hash": "31131df5825f7532163882d941c70da8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/PagedResultDto.cs": {
+    "mtime": 1794135235.5691738,
+    "seen": 1794135247.6604104,
+    "ast_hash": "599c980d1d611e45879a716eb3038ea4",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/PmoInitiative.cs": {
+    "mtime": 1794135235.581174,
+    "seen": 1794135247.6604118,
+    "ast_hash": "b3cb5645bb64fc1f4de5678e43ff702a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ProcurementDtos.cs": {
+    "mtime": 1794135235.5931737,
+    "seen": 1794135247.6604133,
+    "ast_hash": "3ea46805c76c262167daa4d749d02532",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ProcurementRequest.cs": {
+    "mtime": 1794135235.6011739,
+    "seen": 1794135247.6604145,
+    "ast_hash": "c7940fb9150ad4f33f18746c12b034cf",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Project.cs": {
+    "mtime": 1794135235.6241739,
+    "seen": 1794135247.660416,
+    "ast_hash": "5b43e011d5aec916d61ab5560a288e06",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ProjectKpiDto.cs": {
+    "mtime": 1794135235.650174,
+    "seen": 1794135247.6604176,
+    "ast_hash": "4a75a0cc35b2427b30463e067889270a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ProjectMember.cs": {
+    "mtime": 1794135235.6751738,
+    "seen": 1794135247.6604187,
+    "ast_hash": "8ca055982bd55627c2cec0f6629b321c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ProjectMilestone.cs": {
+    "mtime": 1794135235.6991737,
+    "seen": 1794135247.6604204,
+    "ast_hash": "6d27479a6ddb36d556f50c0373df1471",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Route.cs": {
+    "mtime": 1794135235.7191737,
+    "seen": 1794135247.6604216,
+    "ast_hash": "e2860a78035aba571d30c86fcdbbc486",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/RouteOperationsKpisDto.cs": {
+    "mtime": 1794135235.7421737,
+    "seen": 1794135247.6604233,
+    "ast_hash": "1176e2114b7107989032656552ddf6bd",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/RouteScheduleRequest.cs": {
+    "mtime": 1794135235.7631738,
+    "seen": 1794135247.6604247,
+    "ast_hash": "394dcff4f19564221472d7f2e109569c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SalesCustomerRecord.cs": {
+    "mtime": 1794135235.7821739,
+    "seen": 1794135247.660426,
+    "ast_hash": "e365468e5ddbb921b4ac35c33e187b64",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SalesDailyOperation.cs": {
+    "mtime": 1794135235.8021739,
+    "seen": 1794135247.6604276,
+    "ast_hash": "3bc9a36770c606690cd81fd97d19b733",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SalesDtos.cs": {
+    "mtime": 1794135235.8241737,
+    "seen": 1794135247.6604288,
+    "ast_hash": "e1238c3a14b687326b3b3e483e91fa85",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SalesFleetCapacity.cs": {
+    "mtime": 1794135235.8481739,
+    "seen": 1794135247.6604302,
+    "ast_hash": "f19a89fa00d3c4b7966008227f3371d8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SalesImportBatch.cs": {
+    "mtime": 1794135235.8711739,
+    "seen": 1794135247.6604316,
+    "ast_hash": "330e57de009314263fe215a1536b7358",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/SparePartConsumption.cs": {
+    "mtime": 1794135235.8991737,
+    "seen": 1794135247.660433,
+    "ast_hash": "ee3c8c5983d0b8e05b647be84bbfdc3c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/StrategicGoal.cs": {
+    "mtime": 1794135235.9191737,
+    "seen": 1794135247.6604345,
+    "ast_hash": "b5d7dbf0a36863aaa15e876740ef4079",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/StrategyDtos.cs": {
+    "mtime": 1794135235.9421737,
+    "seen": 1794135247.660436,
+    "ast_hash": "8d9029cb3b7398d94cb5c8b550d5ac45",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Task.cs": {
+    "mtime": 1794135235.9621737,
+    "seen": 1794135247.6604376,
+    "ast_hash": "6b96cafc921caf2827f7b2f8c60883c0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/TaskDependency.cs": {
+    "mtime": 1794135235.9871738,
+    "seen": 1794135247.6604388,
+    "ast_hash": "1e52c7ff3f9dbade461ba1c69c409932",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/TimeLog.cs": {
+    "mtime": 1794135236.0091739,
+    "seen": 1794135247.6604402,
+    "ast_hash": "ca42632451e1cc6cfe25ce08b3988f1e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/TourismDtos.cs": {
+    "mtime": 1794135236.0281737,
+    "seen": 1794135247.6604416,
+    "ast_hash": "350e7387be3de36102141b315625d4e2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/TourismHotelBooking.cs": {
+    "mtime": 1794135236.0531738,
+    "seen": 1794135247.6604428,
+    "ast_hash": "86efd9db3f07afce8e8bea4e48ee10cc",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/TourismTour.cs": {
+    "mtime": 1794135236.0751739,
+    "seen": 1794135247.6604443,
+    "ast_hash": "9522a9ee88bbb84394b74f37d237066a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Trip.cs": {
+    "mtime": 1794135236.1041737,
+    "seen": 1794135247.6604457,
+    "ast_hash": "5f0686e19468b7cc491822452d4a8f93",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Vehicle.cs": {
+    "mtime": 1794135236.1261737,
+    "seen": 1794135247.660447,
+    "ast_hash": "84a835e5dc22c73fc996fd4c7db6add7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/Violation.cs": {
+    "mtime": 1794135236.1461737,
+    "seen": 1794135247.6604486,
+    "ast_hash": "92d885cbe2ab748d5805a298b2da4c09",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/ViolationClassification.cs": {
+    "mtime": 1794135236.1661737,
+    "seen": 1794135247.6604497,
+    "ast_hash": "e88d5c79c238c5245bb32f5da3ae9ffa",
+    "semantic_hash": ""
+  },
+  "NewFeature/Models/WarehouseDtos.cs": {
+    "mtime": 1794135236.1861737,
+    "seen": 1794135247.6604514,
+    "ast_hash": "22be748aa2b7895a673ba85a5d40482d",
+    "semantic_hash": ""
+  },
+  "NewFeature/NewFeature.csproj": {
+    "mtime": 1794135236.2031739,
+    "seen": 1794135247.6604526,
+    "ast_hash": "3b458be7c730b82526f3012f34b687c7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Account/Login.cshtml": {
+    "mtime": 1794135236.2471738,
+    "seen": 1794135247.6604538,
+    "ast_hash": "b6514c63b98275ec1d53d4f9cdc7f8e0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Account/Login.cshtml.cs": {
+    "mtime": 1794135236.2641737,
+    "seen": 1794135247.6604555,
+    "ast_hash": "6b2e3994f5ef3e1b1eebe87806da1edf",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Clients.cshtml": {
+    "mtime": 1794135236.2871737,
+    "seen": 1794135247.6604567,
+    "ast_hash": "2971da5a78058ca8ec70a4e2b29496f9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Clients.cshtml.cs": {
+    "mtime": 1794135236.3131738,
+    "seen": 1794135247.660458,
+    "ast_hash": "b1bd27f8128b2ac406d965ed8afc6484",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Commercial.cshtml": {
+    "mtime": 1794135236.341174,
+    "seen": 1794135247.6604595,
+    "ast_hash": "0cfb4e7f7fa3ffd5d9778aab5d8f5bc7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Commercial.cshtml.cs": {
+    "mtime": 1794135236.3671737,
+    "seen": 1794135247.6604607,
+    "ast_hash": "11b17f413af1de814f68db45c59997af",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Compliance.cshtml": {
+    "mtime": 1794135236.3861737,
+    "seen": 1794135247.6604621,
+    "ast_hash": "78fc369c36d49b8a0c53504ece26fc6f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Compliance.cshtml.cs": {
+    "mtime": 1794135236.4131737,
+    "seen": 1794135247.6604636,
+    "ast_hash": "3070b0dd244f779e572b09a9a1f5c5ce",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Employees.cshtml": {
+    "mtime": 1794135236.4361737,
+    "seen": 1794135247.660465,
+    "ast_hash": "a8ac3307537106e65f4f92da159447fe",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Employees.cshtml.cs": {
+    "mtime": 1794135236.4611738,
+    "seen": 1794135247.6604664,
+    "ast_hash": "af8320c4b4c50e1a2e37c4e498fe2151",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Error.cshtml": {
+    "mtime": 1794135236.5151737,
+    "seen": 1794135247.6604676,
+    "ast_hash": "34b4b090be52ec4885be6fa2afff5c8d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Error.cshtml.cs": {
+    "mtime": 1794135236.5381737,
+    "seen": 1794135247.6604693,
+    "ast_hash": "97fa0f888bcac660a8737651cfd1bc1e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Finance.cshtml": {
+    "mtime": 1794135236.5601737,
+    "seen": 1794135247.6604707,
+    "ast_hash": "125c6bc0a0f3fcb4586b65556b9ba8b5",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Finance.cshtml.cs": {
+    "mtime": 1794135236.5861738,
+    "seen": 1794135247.6604722,
+    "ast_hash": "42286787dd4e39ab801d41efec70d170",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/FinanceAccounts.cshtml": {
+    "mtime": 1794135236.6101737,
+    "seen": 1794135247.6604736,
+    "ast_hash": "6602d5e1a717b4650e5238b747baefe1",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/FinanceAccounts.cshtml.cs": {
+    "mtime": 1794135236.6361737,
+    "seen": 1794135247.6604748,
+    "ast_hash": "fe7e32babfa5e5a4592d04a6b719b463",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/FinanceBalances.cshtml": {
+    "mtime": 1794135236.6611738,
+    "seen": 1794135247.6604764,
+    "ast_hash": "82727807bee33b8f8f73aba3ddbcc287",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/FinanceBalances.cshtml.cs": {
+    "mtime": 1794135236.6801739,
+    "seen": 1794135247.6604779,
+    "ast_hash": "dc9fcf13082b6cbe88a797c767db7002",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Fleet.cshtml": {
+    "mtime": 1794135236.7051737,
+    "seen": 1794135247.6604795,
+    "ast_hash": "7fd3e9ecb609bc763aaecc4706d2c320",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Fleet.cshtml.cs": {
+    "mtime": 1794135236.7271738,
+    "seen": 1794135247.6604824,
+    "ast_hash": "46edf452e6d6d539b163199d0b4a82c6",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Hse.cshtml": {
+    "mtime": 1794135236.7561738,
+    "seen": 1794135247.6604836,
+    "ast_hash": "ddefdbd25dfdcad45a06a141ec7006c3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Hse.cshtml.cs": {
+    "mtime": 1794135236.7751737,
+    "seen": 1794135247.6604848,
+    "ast_hash": "c35d5871a63fef22babe2ddc1ba9d3b7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Index.cshtml": {
+    "mtime": 1794135236.8021739,
+    "seen": 1794135247.6604865,
+    "ast_hash": "9c95bf14091d1dfbdcbf75c5953434f7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Index.cshtml.cs": {
+    "mtime": 1794135236.8221738,
+    "seen": 1794135247.660488,
+    "ast_hash": "27248c9d1adb9a11dd35bf202c10fff1",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/It.cshtml": {
+    "mtime": 1794135236.8431737,
+    "seen": 1794135247.6604893,
+    "ast_hash": "177104a23a796b39ee5b09dc10623419",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/It.cshtml.cs": {
+    "mtime": 1794135236.8641737,
+    "seen": 1794135247.6604905,
+    "ast_hash": "2c29964f7cab575b2796b1b3362ca5cd",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Maintenance.cshtml": {
+    "mtime": 1794135236.8911738,
+    "seen": 1794135247.660492,
+    "ast_hash": "d14ab85b32936cac91699d36e1d5ce93",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Maintenance.cshtml.cs": {
+    "mtime": 1794135236.9161737,
+    "seen": 1794135247.6604934,
+    "ast_hash": "f4e5ed4d6006bc6e8650967309387e08",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuFeedbacks.cshtml": {
+    "mtime": 1794135236.9411738,
+    "seen": 1794135247.6604948,
+    "ast_hash": "664b24ff7082536cf80fa2c69826b267",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuFeedbacks.cshtml.cs": {
+    "mtime": 1794135236.9551737,
+    "seen": 1794135247.6604965,
+    "ast_hash": "1e54b181537074e6b211a30a16770b61",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuGroups.cshtml": {
+    "mtime": 1794135236.9781737,
+    "seen": 1794135247.660498,
+    "ast_hash": "3a2bda38e2a7c2fdac8a2ded5837dac5",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuGroups.cshtml.cs": {
+    "mtime": 1794135237.0011737,
+    "seen": 1794135247.660499,
+    "ast_hash": "4ddedc10fc88a8350e2e624fe8dad05e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuPermits.cshtml": {
+    "mtime": 1794135237.0271738,
+    "seen": 1794135247.6605008,
+    "ast_hash": "493910cce195c4c75bdbc6e13a373f81",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuPermits.cshtml.cs": {
+    "mtime": 1794135237.0481737,
+    "seen": 1794135247.660502,
+    "ast_hash": "09f6f1183f111bcb25e8705bc77f1cc8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuStandards.cshtml": {
+    "mtime": 1794135237.0731738,
+    "seen": 1794135247.6605034,
+    "ast_hash": "e2f21c1986b0aab7d8162e24675eb3a9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuStandards.cshtml.cs": {
+    "mtime": 1794135237.0941737,
+    "seen": 1794135247.6605048,
+    "ast_hash": "aae536446c8761873edf7cd894ecc6ed",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuViolations.cshtml": {
+    "mtime": 1794135237.1171737,
+    "seen": 1794135247.660506,
+    "ast_hash": "c31276c91b8232e37ba85d035942b641",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/MohuViolations.cshtml.cs": {
+    "mtime": 1794135237.1361737,
+    "seen": 1794135247.660508,
+    "ast_hash": "463cefb6269ce28f202bf6cd2cbc345c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/OperationalAudits.cshtml": {
+    "mtime": 1794135237.1651738,
+    "seen": 1794135247.6605093,
+    "ast_hash": "dc6c0f9e18fb2b1874cfe2bdb88b701c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/OperationalAudits.cshtml.cs": {
+    "mtime": 1794135237.1861737,
+    "seen": 1794135247.6605108,
+    "ast_hash": "bd6396d85156dc0cb5da7668cc3a5c77",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Operations.cshtml": {
+    "mtime": 1794135237.2081738,
+    "seen": 1794135247.6605122,
+    "ast_hash": "b62ed9ab01d7d0ed4dc954964dda1120",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Operations.cshtml.cs": {
+    "mtime": 1794135237.2311738,
+    "seen": 1794135247.6605136,
+    "ast_hash": "a977ccc4d574102ad9dc4c8eeeea5af9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Privacy.cshtml": {
+    "mtime": 1794135237.2431738,
+    "seen": 1794135247.6605148,
+    "ast_hash": "b4b61a68aa14d5cd3534d6923ed304d5",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Privacy.cshtml.cs": {
+    "mtime": 1794135237.2621737,
+    "seen": 1794135247.6605163,
+    "ast_hash": "e59055b40985661984e7655932bbbae3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Procurement.cshtml": {
+    "mtime": 1794135237.2831738,
+    "seen": 1794135247.660518,
+    "ast_hash": "87ab6e9ff303d592995d12497e2a471b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Procurement.cshtml.cs": {
+    "mtime": 1794135237.2931738,
+    "seen": 1794135247.6605194,
+    "ast_hash": "67a5032fb0404dec7e828533c3c7a145",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Projects.cshtml": {
+    "mtime": 1794135237.3011737,
+    "seen": 1794135247.6605208,
+    "ast_hash": "d4670f0e53ef765a5811bfbd9c19d039",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Projects.cshtml.cs": {
+    "mtime": 1794135237.3161738,
+    "seen": 1794135247.6605222,
+    "ast_hash": "63dc5e94f56f34aa0b4af2f4045fc28b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/RawahelDepartments.cshtml": {
+    "mtime": 1794135237.3401737,
+    "seen": 1794135247.6605234,
+    "ast_hash": "1c9833145a191cc403aba2f04eb0ba2c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/RawahelDepartments.cshtml.cs": {
+    "mtime": 1794135237.3591738,
+    "seen": 1794135247.660525,
+    "ast_hash": "e47634ec34054c77ce99d409e0392592",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Routes.cshtml": {
+    "mtime": 1794135237.3861737,
+    "seen": 1794135247.6605263,
+    "ast_hash": "a0e37ac0063be71107cd786be9e96a76",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Routes.cshtml.cs": {
+    "mtime": 1794135237.4091737,
+    "seen": 1794135247.660528,
+    "ast_hash": "62ab83f91c4a52434bd439016ddb7f06",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Sales.cshtml": {
+    "mtime": 1794135237.4351737,
+    "seen": 1794135247.6605291,
+    "ast_hash": "9914b6affc9b179a21d3fddf3eb513ee",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Sales.cshtml.cs": {
+    "mtime": 1794135237.4601738,
+    "seen": 1794135247.6605303,
+    "ast_hash": "94eda47594b6a68b32fe9d9706216e48",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/SalesCustomers.cshtml": {
+    "mtime": 1794135237.4931738,
+    "seen": 1794135247.660532,
+    "ast_hash": "383aa6e2e0713e2c171ed8949ba081aa",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/SalesFleet.cshtml": {
+    "mtime": 1794135237.5241737,
+    "seen": 1794135247.6605332,
+    "ast_hash": "c66c3acbd3af18ab9b8cb770eeab08e3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/SalesOperations.cshtml": {
+    "mtime": 1794135237.5481737,
+    "seen": 1794135247.6605349,
+    "ast_hash": "095062c6806ab6b4ccf738028dee7fb7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/DepartmentUploadLanding.cs": {
+    "mtime": 1794135237.5911736,
+    "seen": 1794135247.660536,
+    "ast_hash": "e428ccabee31cdc5ba28d31860dd15a9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/_DepartmentUploadLanding.cshtml": {
+    "mtime": 1794135237.6221738,
+    "seen": 1794135247.6605375,
+    "ast_hash": "3024e326272dacaab2899aa83f539520",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/_Layout.cshtml": {
+    "mtime": 1794135237.6481738,
+    "seen": 1794135247.6605392,
+    "ast_hash": "383de348187d86e7af0944757cc76b30",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/_LoginPartial.cshtml": {
+    "mtime": 1794135237.6701736,
+    "seen": 1794135247.6605403,
+    "ast_hash": "711a81e1c71fa27cbbd82bd1c430719f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/_SalesNav.cshtml": {
+    "mtime": 1794135237.6931736,
+    "seen": 1794135247.6605418,
+    "ast_hash": "2715d3714c1d778affde152601502eea",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Shared/_ValidationScriptsPartial.cshtml": {
+    "mtime": 1794135237.7141738,
+    "seen": 1794135247.660543,
+    "ast_hash": "e44d1ba7aa6fc476b40834e79a00fd81",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Splash.cshtml": {
+    "mtime": 1794135237.7381737,
+    "seen": 1794135247.6605444,
+    "ast_hash": "60883e2251e754085b92a07ad494d861",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Splash.cshtml.cs": {
+    "mtime": 1794135237.7591736,
+    "seen": 1794135247.6605458,
+    "ast_hash": "8d4c1bb0435b260ebf26cd7c6ffab20b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Strategy.cshtml": {
+    "mtime": 1794135237.7831738,
+    "seen": 1794135247.660547,
+    "ast_hash": "c7fe2c8f09f17ad7bf2cf57102dac3f7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Strategy.cshtml.cs": {
+    "mtime": 1794135237.8131738,
+    "seen": 1794135247.6605487,
+    "ast_hash": "084f95048011d48398bb5a051d8d1466",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Tourism.cshtml": {
+    "mtime": 1794135237.8371737,
+    "seen": 1794135247.6605499,
+    "ast_hash": "06b3e3b07737c9d55fb23d3da169f380",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Tourism.cshtml.cs": {
+    "mtime": 1794135237.8541737,
+    "seen": 1794135247.660551,
+    "ast_hash": "ca44b977f49f2802547760de1af2f0a0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Trips.cshtml": {
+    "mtime": 1794135237.8781738,
+    "seen": 1794135247.6605525,
+    "ast_hash": "81f571634756897395eb78ef05a22af2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Trips.cshtml.cs": {
+    "mtime": 1794135237.9001737,
+    "seen": 1794135247.660554,
+    "ast_hash": "9cb222fa31a00227469f45c34d79607e",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Users.cshtml": {
+    "mtime": 1794135237.9241738,
+    "seen": 1794135247.6605554,
+    "ast_hash": "3faa913dae9a34e331c270df8338d18d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Users.cshtml.cs": {
+    "mtime": 1794135237.9441738,
+    "seen": 1794135247.6605566,
+    "ast_hash": "3a321c6a071edda6f7a6a1db94dfde28",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Vehicles.cshtml": {
+    "mtime": 1794135237.9641738,
+    "seen": 1794135247.660558,
+    "ast_hash": "56210d9ca412a3db80533d564a69674c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Vehicles.cshtml.cs": {
+    "mtime": 1794135237.9821737,
+    "seen": 1794135247.6605594,
+    "ast_hash": "50a29faf66d4a3d5e79f56ca76d0b971",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Warehouse.cshtml": {
+    "mtime": 1794135238.0051737,
+    "seen": 1794135247.6605608,
+    "ast_hash": "c5412ac3c56fc35d00159cd026933bc9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/Warehouse.cshtml.cs": {
+    "mtime": 1794135238.0221736,
+    "seen": 1794135247.6605623,
+    "ast_hash": "20a5b896ab28c6775faf42bdb0a01567",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/_ViewImports.cshtml": {
+    "mtime": 1794135238.0431738,
+    "seen": 1794135247.6605637,
+    "ast_hash": "5b2df020a981e4b6d12c2c77c6f91448",
+    "semantic_hash": ""
+  },
+  "NewFeature/Pages/_ViewStart.cshtml": {
+    "mtime": 1794135238.0631738,
+    "seen": 1794135247.660565,
+    "ast_hash": "e4cd881cf745e1e88cf2c5f6eceae943",
+    "semantic_hash": ""
+  },
+  "NewFeature/Program.cs": {
+    "mtime": 1794135238.0811737,
+    "seen": 1794135247.6605666,
+    "ast_hash": "80ba536f8e955913e391eca5fd057c0d",
+    "semantic_hash": ""
+  },
+  "NewFeature/Properties/launchSettings.json": {
+    "mtime": 1794135238.1041737,
+    "seen": 1794135247.660568,
+    "ast_hash": "dccbcaaad28acc1167c954d3e2b98b89",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ClientService.cs": {
+    "mtime": 1794135238.1791737,
+    "seen": 1794135247.6605694,
+    "ast_hash": "c2753be2dd33f7e88d2ff78f66d93b29",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/CommercialService.cs": {
+    "mtime": 1794135238.2001739,
+    "seen": 1794135247.6605709,
+    "ast_hash": "71aa875f5322650f112dda782cfed46b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ComplianceService.cs": {
+    "mtime": 1794135238.2141738,
+    "seen": 1794135247.6605725,
+    "ast_hash": "b80bfff5b60be86c7f2acca72f3b36ef",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/EmployeeService.cs": {
+    "mtime": 1794135238.2221737,
+    "seen": 1794135247.6605737,
+    "ast_hash": "4d8f60c091757ab49e7e726c9ea154ae",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ExcelCompatibility.cs": {
+    "mtime": 1794135238.2431738,
+    "seen": 1794135247.6605752,
+    "ast_hash": "bb6218812a11109c72452fb6542fb384",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ExcelImport/DepartmentTemplates.cs": {
+    "mtime": 1794135238.2561738,
+    "seen": 1794135247.6605768,
+    "ast_hash": "e5aa793a059bf5ad13c36230c1dde8c8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ExcelImport/ExcelImportEngine.cs": {
+    "mtime": 1794135238.2661738,
+    "seen": 1794135247.660578,
+    "ast_hash": "c682e00813f17cfdbd96c2fe3c0e2675",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ExcelImport/ExcelTemplateDefinition.cs": {
+    "mtime": 1794135238.2881737,
+    "seen": 1794135247.6605797,
+    "ast_hash": "ba2cefa6370a72548a7e8d15b344fd59",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ExcelImport/ExcelTemplateWriter.cs": {
+    "mtime": 1794135238.3031738,
+    "seen": 1794135247.660581,
+    "ast_hash": "8ce50c74d0d77c75c1e1f57ccfbc7c60",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/FinanceService.cs": {
+    "mtime": 1794135238.3171737,
+    "seen": 1794135247.6605823,
+    "ast_hash": "12f99acbbc7feb186eb734d253b9eca6",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/FleetService.cs": {
+    "mtime": 1794135238.3271737,
+    "seen": 1794135247.6605837,
+    "ast_hash": "3338de48b1e92eb35f031a9adea359ca",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/FlexibleDateParser.cs": {
+    "mtime": 1794135238.3391738,
+    "seen": 1794135247.6605852,
+    "ast_hash": "b736f1e239355b08a6a5f533404fbf88",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/HseService.cs": {
+    "mtime": 1794135238.3471737,
+    "seen": 1794135247.6605866,
+    "ast_hash": "7daadb6e41219c5405724a3aa6cd2afc",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IClientService.cs": {
+    "mtime": 1794135238.3571737,
+    "seen": 1794135247.6605878,
+    "ast_hash": "ebc44bfb98a96b7a5abe7d3ce39c0454",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ICommercialService.cs": {
+    "mtime": 1794135238.3641737,
+    "seen": 1794135247.660589,
+    "ast_hash": "0a3ac31d8207824cb85c30cf0345bea2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IComplianceService.cs": {
+    "mtime": 1794135238.3741736,
+    "seen": 1794135247.6605906,
+    "ast_hash": "7015b8beacd3d30f16d62c6f63ed33eb",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IEmployeeService.cs": {
+    "mtime": 1794135238.3831737,
+    "seen": 1794135247.6605918,
+    "ast_hash": "fdf5ec174f9e4225ee0fea0c19e265c8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IFinanceService.cs": {
+    "mtime": 1794135238.3901737,
+    "seen": 1794135247.6605937,
+    "ast_hash": "b8d2afbbd1888808558c24e44c78dbc8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IFleetService.cs": {
+    "mtime": 1794135238.4031737,
+    "seen": 1794135247.660595,
+    "ast_hash": "baa677507ab08f72baa7f8b574984d14",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IHseService.cs": {
+    "mtime": 1794135238.4121737,
+    "seen": 1794135247.6605964,
+    "ast_hash": "0aa021cf2f05a96a58f2e16169c77dc0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IItService.cs": {
+    "mtime": 1794135238.4201736,
+    "seen": 1794135247.6605978,
+    "ast_hash": "52ac55873d72d0fc2cdd4c9221c0ae90",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IMaintenanceService.cs": {
+    "mtime": 1794135238.4291737,
+    "seen": 1794135247.6605992,
+    "ast_hash": "84b91367ea7d8eec76783c70ad370e8a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IMohuStandardsService.cs": {
+    "mtime": 1794135238.4381738,
+    "seen": 1794135247.6606007,
+    "ast_hash": "1f8af18d04f27ea9a7e3f36df47cfeff",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IOperationalAuditService.cs": {
+    "mtime": 1794135238.4541738,
+    "seen": 1794135247.660602,
+    "ast_hash": "059d262b50ce436b71c6cfb64e3e396c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IOperationsService.cs": {
+    "mtime": 1794135238.4631736,
+    "seen": 1794135247.6606033,
+    "ast_hash": "0a329bd2c3f2c6843c395abdff2b46a0",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IProcurementService.cs": {
+    "mtime": 1794135238.4711738,
+    "seen": 1794135247.660605,
+    "ast_hash": "9528888f61948903d172bb9e01b099c3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IProjectService.cs": {
+    "mtime": 1794135238.4951737,
+    "seen": 1794135247.6606061,
+    "ast_hash": "850a854bd0dfb48a877075fe6b5fe240",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IRouteOperationsService.cs": {
+    "mtime": 1794135238.5041738,
+    "seen": 1794135247.6606076,
+    "ast_hash": "1b85b3cfc5848a4e415ea6da2edffca7",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ISalesService.cs": {
+    "mtime": 1794135238.5321736,
+    "seen": 1794135247.660609,
+    "ast_hash": "403f7ab3a43e0ad15eb83a53354b80c3",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IStrategyService.cs": {
+    "mtime": 1794135238.5451736,
+    "seen": 1794135247.6606102,
+    "ast_hash": "facbd31b68dbb6aa1e7979d23b256b7a",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ITaskService.cs": {
+    "mtime": 1794135238.5531738,
+    "seen": 1794135247.6606119,
+    "ast_hash": "1e925e3d36ac41f9799b299aaa250fad",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ITourismService.cs": {
+    "mtime": 1794135238.5701737,
+    "seen": 1794135247.6606133,
+    "ast_hash": "c853bc2c56b1b0b576503cdc4be3e6dd",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/IWarehouseService.cs": {
+    "mtime": 1794135238.5881736,
+    "seen": 1794135247.660615,
+    "ast_hash": "680d9a511bab64da8cc25fee7f58c80b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ItService.cs": {
+    "mtime": 1794135238.5781736,
+    "seen": 1794135247.6606162,
+    "ast_hash": "62ad2db8b0f7c575db3c965024a80638",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/MaintenanceService.cs": {
+    "mtime": 1794135238.6101737,
+    "seen": 1794135247.6606178,
+    "ast_hash": "0da0a9f9450d386400d96409b834380c",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/MohuStandardsService.cs": {
+    "mtime": 1794135238.6281738,
+    "seen": 1794135247.660619,
+    "ast_hash": "bfd4d049ceb38be3b59a02db651e1f96",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/OperationalAuditService.cs": {
+    "mtime": 1794135238.6531737,
+    "seen": 1794135247.6606207,
+    "ast_hash": "fa655f41d9842f558b58f7a6eb43729f",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/OperationsService.cs": {
+    "mtime": 1794135238.6751738,
+    "seen": 1794135247.6606221,
+    "ast_hash": "539fd4e53090badbb0fff9677daec273",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ProcurementService.cs": {
+    "mtime": 1794135238.6911738,
+    "seen": 1794135247.6606236,
+    "ast_hash": "6fc43bf269cb14cfaa144bdd6adf3f98",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/ProjectService.cs": {
+    "mtime": 1794135238.7131736,
+    "seen": 1794135247.6606252,
+    "ast_hash": "180c3389e3a1a1a77df64ac8ef543901",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/ApplicationDbContext.cs": {
+    "mtime": 1794135238.7511737,
+    "seen": 1794135247.6606264,
+    "ast_hash": "60f53f774ff2f7d77aecf3422d4a1a5b",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/DbInitializer.cs": {
+    "mtime": 1794135238.7791736,
+    "seen": 1794135247.660628,
+    "ast_hash": "498abfe8a501d346679aca968e226334",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/DbMaintenanceHelper.cs": {
+    "mtime": 1794135238.8061738,
+    "seen": 1794135247.6606295,
+    "ast_hash": "e154e64c197f0ba095fe7452aad82191",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/IRepository.cs": {
+    "mtime": 1794135238.8201737,
+    "seen": 1794135247.6606307,
+    "ast_hash": "0f5eaeb4f8ef550f51f70d43f002e249",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/Repository.cs": {
+    "mtime": 1794135238.8321738,
+    "seen": 1794135247.6606321,
+    "ast_hash": "1306b5b53a6e2e003cc8133c1f3db4c8",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/SeedPassword.cs": {
+    "mtime": 1794135238.8461738,
+    "seen": 1794135247.6606336,
+    "ast_hash": "e4e159c68b30337bdf7fa142fd3da8d2",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/Repositories/VehicleSeedData.cs": {
+    "mtime": 1794135238.8671737,
+    "seen": 1794135247.6606352,
+    "ast_hash": "44d89ca37f8bdc859e1dde96bb707a87",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/RouteOperationsService.cs": {
+    "mtime": 1794135238.8901737,
+    "seen": 1794135247.6606364,
+    "ast_hash": "baa41da4380a37d2cea482641f600fae",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/SalesService.cs": {
+    "mtime": 1794135238.9181738,
+    "seen": 1794135247.6606379,
+    "ast_hash": "fcf08b136005f43ceb997eaa559366ae",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/StrategyService.cs": {
+    "mtime": 1794135238.9281738,
+    "seen": 1794135247.6606395,
+    "ast_hash": "143126c18c4ab41f12acc2c5ec178a82",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/TaskService.cs": {
+    "mtime": 1794135238.9491737,
+    "seen": 1794135247.6606407,
+    "ast_hash": "a56afe8480596b47c23bd8516e1940a6",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/TourismService.cs": {
+    "mtime": 1794135238.9571738,
+    "seen": 1794135247.6606424,
+    "ast_hash": "a2863fd88fd14ec0d8ef9a254cbee1e9",
+    "semantic_hash": ""
+  },
+  "NewFeature/Services/WarehouseService.cs": {
+    "mtime": 1794135238.9761736,
+    "seen": 1794135247.6606438,
+    "ast_hash": "39577a3c5d04ab08f9d69f5984991e5d",
+    "semantic_hash": ""
+  },
+  "NewFeature/appsettings.Development.json": {
+    "mtime": 1794135233.4541738,
+    "seen": 1794135247.6606455,
+    "ast_hash": "20b1e3cadcca09702635c78d877a5d5b",
+    "semantic_hash": ""
+  },
+  "NewFeature/appsettings.json": {
+    "mtime": 1794135233.4741738,
+    "seen": 1794135247.660647,
+    "ast_hash": "b79fe21bab5f5e6b43c1856b25f1d000",
+    "semantic_hash": ""
+  },
+  "NewFeature/wwwroot/js/department-crud.js": {
+    "mtime": 1794135239.0251737,
+    "seen": 1794135247.660648,
+    "ast_hash": "f1aca162112709ec6dc8bd369edd92bb",
+    "semantic_hash": ""
+  },
+  "NewFeature/wwwroot/js/excel-upload.js": {
+    "mtime": 1794135239.0341737,
+    "seen": 1794135247.6606498,
+    "ast_hash": "dddc233d782608c30c7d9fbf16dbe027",
+    "semantic_hash": ""
+  },
+  "NewFeature/wwwroot/js/site.js": {
+    "mtime": 1794135239.0471737,
+    "seen": 1794135247.660651,
+    "ast_hash": "53e309eeca51b3b6de20c4d24e1b2b63",
+    "semantic_hash": ""
+  },
+  "NewFeature/Fleet_Phase2_VehicleManagement_Report.md": {
+    "mtime": 1794135234.1951737,
+    "seen": 1794135247.6606526,
+    "ast_hash": "c202a88f7ce708ae7cd986e0c420f790",
+    "semantic_hash": ""
+  },
+  "NewFeature/Fleet_Phase3_VehicleDataSeed_Report.md": {
+    "mtime": 1794135234.2251737,
+    "seen": 1794135247.660654,
+    "ast_hash": "45c05998a209a880d884773ad2395f81",
+    "semantic_hash": ""
+  },
+  "NewFeature/Sales_Department_Implementation_Report.md": {
+    "mtime": 1794135238.1501737,
+    "seen": 1794135247.6606553,
+    "ast_hash": "bf58f299cdb89db91ff09792b7dfbf17",
+    "semantic_hash": ""
+  },
+  "NewFeature/task.md": {
+    "mtime": 1794135238.9961736,
+    "seen": 1794135247.660657,
+    "ast_hash": "0020ac160b19697671db96ef4bd4317b",
+    "semantic_hash": ""
+  },
+  "NewFeature/walkthrough.md": {
+    "mtime": 1794135239.0051737,
+    "seen": 1794135247.6606581,
+    "ast_hash": "57a2f8a000d58e642f0e5717abc8636b",
+    "semantic_hash": ""
+  }
+}
